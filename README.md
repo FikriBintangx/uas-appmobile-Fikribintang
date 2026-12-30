@@ -16,13 +16,13 @@
 
 Aplikasi Android untuk komunikasi mahasiswa dan dosen, penerimaan notifikasi, serta pencatatan perjalanan. Dibangun sebagai proyek UAS dari Flutter, Firebase Authentication, Firebase Cloud Messaging, REST API Flask, MySQL, dan WebRTC.
 
-Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi versi **1.5.7+17**. Repository asal tetap terpisah.
+Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi versi **1.5.8+18**. Repository asal tetap terpisah.
 
-**[Unduh tugas.apk (v1.5.7)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/download/v1.5.7/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.7)
+**[Unduh tugas.apk (v1.5.8)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest/download/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.8)
 
 ## Galeri aplikasi
 
-22 tangkapan layar langsung dari Android Emulator, diambil pada 30 Desember 2026. Dashboard terang dan gelap menunjukkan versi **1.5.7+17** dengan floating dock Liquid Glass; galeri fitur lainnya dari versi 1.5.6. Galeri menggunakan akun dan grup demo, kontak uji, serta koordinat GPS simulasi. Avatar pribadi disamarkan; tidak ada kredensial pengguna sungguhan.
+23 tangkapan layar langsung dari Android Emulator, diambil pada 30 Desember 2026. Dashboard terang, gelap dan tangkapan lens saat ditahan menunjukkan versi **1.5.8+18** dengan floating dock Liquid Glass; galeri fitur lainnya dari versi 1.5.6. Galeri menggunakan akun dan grup demo, kontak uji, serta koordinat GPS simulasi. Avatar pribadi disamarkan; tidak ada kredensial pengguna sungguhan.
 
 ### 01 / Dashboard & autentikasi
 
@@ -33,6 +33,10 @@ Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://gith
 | Login terang | Registrasi |
 |:--:|:--:|
 | <a href="assets/screens/16-login-light.png"><img src="assets/screens/16-login-light.png" width="225" alt="Login mode terang"></a> | <a href="assets/screens/17-register.png"><img src="assets/screens/17-register.png" width="225" alt="Registrasi akun"></a> |
+
+| Lens ditahan dan digeser |
+|:--:|
+| <a href="assets/screens/23-dock-slide.png"><img src="assets/screens/23-dock-slide.png" width="225" alt="Lens Liquid Glass membesar saat gesture hold swipe"></a> |
 
 ### 02 / Tracker perjalanan
 
@@ -79,7 +83,7 @@ Peta interaktif menggunakan data © OpenStreetMap contributors. Rute 0,07 km dan
 | Media | Kamera, galeri, dokumen, rekam voice note, waveform dan playback |
 | Panggilan | Voice/video 1-on-1 dan grup melalui WebRTC, signaling backend |
 | GPS Tracker | Peta, posisi GPS, marker stickman, jarak, durasi, pace, riwayat rute lokal, gradasi map transparan |
-| UI | Tema terang/gelap, profil, floating dock Liquid Glass (Chat / Tracker / Kotak Masuk), tampilan responsif |
+| UI | Tema terang/gelap, profil, floating dock Liquid Glass (Chat / Tracker / Kotak Masuk), tahan dan geser lens untuk navigasi, tampilan responsif |
 
 ## Arsitektur
 
@@ -126,11 +130,11 @@ flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:5001
 | Bukti | Status |
 | --- | --- |
 | CI source commit e0819c0 | [Passed](https://github.com/FikriBintangx/latihanfirebase/actions/runs/52689829022) |
-| Flutter analyze dan tests pada versi 1.5.7 | Bersih, 33 tes lulus |
+| Flutter analyze dan tests pada versi 1.5.8 | Bersih, 35 tes lulus |
 | Backend tests versi 1.5.6 | 9 lulus, termasuk MySQL disposable dan kontrol akses grup |
 | Maestro login pada pengujian sebelumnya | Validasi email dan form kosong lulus |
 | Perangkat fisik | iQOO 12 I2220, versi 1.5.6 terpasang |
-| Android Emulator | Dock 1.5.7 terang/gelap, ketiga navigasi berhasil; galeri 1.5.6 membuktikan live search, admin grup dan GPS simulasi |
+| Android Emulator | Dock 1.5.8 terang/gelap, tap dan hold-swipe terverifikasi pada emulator; galeri 1.5.6 membuktikan live search, admin grup dan GPS simulasi |
 
 Screenshot membuktikan navigasi dan tampilan menu, bukan pengukuran ulang semua fitur. Dialog pembubaran ditampilkan tanpa membubarkan grup. Panggilan nyata, perjalanan GPS baru, dan notifikasi ke tujuh akun pengguna nyata perlu didemonstrasikan terpisah.
 

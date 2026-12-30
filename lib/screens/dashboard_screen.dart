@@ -247,7 +247,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   unreadInbox: _unread,
                   onChat: _openChat,
                   onInbox: _openInbox,
-                  onTracker: () => Navigator.push(
+                  onTracker: () async => await Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => TrackerScreen(uid: widget.user.uid),
