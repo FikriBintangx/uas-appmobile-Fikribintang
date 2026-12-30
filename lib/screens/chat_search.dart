@@ -137,27 +137,25 @@ class _ChatSearchState extends State<ChatSearch> {
     final c = context.dc;
     return Scaffold(
       appBar: AppBar(
-        title: GlassFieldSurface(
-          child: TextField(
-            controller: input,
-            autofocus: true,
-            textInputAction: TextInputAction.search,
-            onChanged: _changed,
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              hintText: 'Cari pesan atau nama file',
-              suffixIcon: input.text.isNotEmpty
-                  ? IconButton(
-                      tooltip: 'Hapus pencarian',
-                      onPressed: _clear,
-                      icon: const Icon(Icons.close_rounded),
-                    )
-                  : null,
-            ),
+        title: AppGlassTextField(
+          controller: input,
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          onChanged: _changed,
+          onSubmitted: (_) => _submit(),
+          decoration: InputDecoration(
+            hintText: 'Cari pesan atau nama file',
+            suffixIcon: input.text.isNotEmpty
+                ? AppGlassAction.icon(
+                    tooltip: 'Hapus pencarian',
+                    onPressed: _clear,
+                    icon: const Icon(Icons.close_rounded),
+                  )
+                : null,
           ),
         ),
         actions: [
-          IconButton(
+          AppGlassAction.icon(
             tooltip: 'Cari sekarang',
             onPressed: query.isEmpty ? null : _submit,
             icon: const Icon(Icons.search),
@@ -184,7 +182,7 @@ class _ChatSearchState extends State<ChatSearch> {
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: failed
-                          ? TextButton(
+                          ? AppGlassAction.text(
                               onPressed: _submit,
                               child: const Text('Gagal mencari. Coba lagi'),
                             )
@@ -207,12 +205,12 @@ class _ChatSearchState extends State<ChatSearch> {
                       if (i == results.length) {
                         return Center(
                           child: failed
-                              ? TextButton(
+                              ? AppGlassAction.text(
                                   onPressed: _older,
                                   child: const Text('Gagal mencari. Coba lagi'),
                                 )
                               : more && !busy
-                              ? TextButton(
+                              ? AppGlassAction.text(
                                   onPressed: _older,
                                   child: const Text('Hasil sebelumnya'),
                                 )

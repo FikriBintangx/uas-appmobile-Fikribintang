@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -444,7 +446,7 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton.filled(
+        AppGlassAction.iconFilled(
           style: IconButton.styleFrom(
             backgroundColor: danger
                 ? c.danger
@@ -626,7 +628,7 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
             else
               Padding(
                 padding: const EdgeInsets.all(20),
-                child: FilledButton(
+                child: AppGlassAction.filled(
                   onPressed: () => _hangUp(),
                   child: Text(_busy ? 'Batalkan' : 'Tutup'),
                 ),

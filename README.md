@@ -16,9 +16,9 @@
 
 Aplikasi Android untuk komunikasi mahasiswa dan dosen, penerimaan notifikasi, serta pencatatan perjalanan. Dibangun sebagai proyek UAS dari Flutter, Firebase Authentication, Firebase Cloud Messaging, REST API Flask, MySQL, dan WebRTC.
 
-Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi versi **1.5.11+21**. Repository asal tetap terpisah.
+Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi source versi **1.5.12+22**. Repository asal tetap terpisah.
 
-**[Unduh tugas.apk (v1.5.11)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest/download/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.11)
+**[Unduh tugas.apk (rilis bertanda tangan v1.5.11)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest/download/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.11)
 
 ## Galeri aplikasi
 
@@ -83,7 +83,7 @@ Peta interaktif menggunakan data © OpenStreetMap contributors. Rute 0,07 km dan
 | Media | Kamera, galeri, dokumen, rekam voice note, waveform dan playback |
 | Panggilan | Voice/video 1-on-1 dan grup melalui WebRTC, signaling backend |
 | GPS Tracker | Peta, posisi GPS, marker stickman, jarak, durasi, pace, riwayat rute lokal, gradasi map transparan |
-| UI | Tema terang/gelap, profil, floating dock Liquid Glass persisten (Chat / Tracker / Kotak Masuk), tahan dan geser lens, transisi horizontal tanpa fade; field dan tombol Material dengan permukaan kaca, tampilan responsif |
+| UI | Tema terang/gelap, profil, floating dock Liquid Glass persisten (Chat / Tracker / Kotak Masuk), tahan dan geser lens, transisi horizontal tanpa fade; kontrol aplikasi menggunakan GlassButton dan GlassTextField asli, form validasi dan panel memakai shader kaca, tampilan responsif |
 
 ## Arsitektur
 
@@ -117,6 +117,14 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5001
 
 Untuk HP fisik, ganti URL dengan alamat backend yang dapat dijangkau HP. Default snapshot publik menunjuk ke emulator lokal agar tidak menghubungi server asal tanpa sengaja. APK rilis yang disediakan telah dibuild untuk backend pengujian UAS yang aktif saat pengujian; build mandiri memerlukan konfigurasi backend sendiri. Aset foto contoh diganti avatar netral; file konfigurasi yang belum di-commit, kredensial server, data HP dan screenshot mentah tidak disalin.
 
+Pratinjau UI Liquid Glass dapat dijalankan tanpa login atau backend:
+```bash
+flutter run -d chrome -t tool/glass_review.dart
+```
+Tambahkan `?screen=profile&theme=dark` pada URL untuk profil demo gelap. Pratinjau ini bukan rilis APK dan tidak mengirim data akun.
+
+**Catatan rilis:** Source 1.5.12 sedang disiapkan untuk APK dengan tanda tangan yang sama seperti perangkat iQOO. Link rilis permanen tetap menunjuk ke APK 1.5.11 yang telah ditandatangani hingga paket kompatibel berikutnya diterbitkan.
+
 Build APK:
 
 ```bash
@@ -130,7 +138,7 @@ flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:5001
 | Bukti | Status |
 | --- | --- |
 | CI source commit e0819c0 | [Passed](https://github.com/FikriBintangx/latihanfirebase/actions/runs/52689829022) |
-| Flutter analyze dan tests pada versi 1.5.11 | Bersih, 38 tes lulus |
+| Flutter analyze dan tests pada source versi 1.5.12 | Bersih, 39 tes lulus, termasuk login/profil pada tema terang/gelap |
 | Backend tests versi 1.5.6 | 9 lulus, termasuk MySQL disposable dan kontrol akses grup |
 | Maestro login pada pengujian sebelumnya | Validasi email dan form kosong lulus |
 | Perangkat fisik | iQOO 12 I2220, versi 1.5.6 terpasang |

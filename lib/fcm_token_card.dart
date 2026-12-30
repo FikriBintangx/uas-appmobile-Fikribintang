@@ -1,3 +1,4 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -83,7 +84,7 @@ class _FcmTokenCardState extends State<FcmTokenCard> {
                   ),
                 ),
               ),
-              IconButton(
+              AppGlassAction.icon(
                 onPressed: _refreshToken,
                 tooltip: 'Muat ulang token',
                 icon: Icon(Icons.refresh_rounded, size: 20, color: c.muted),
@@ -119,7 +120,8 @@ class _FcmTokenCardState extends State<FcmTokenCard> {
               }
 
               final token = snapshot.data ?? 'Token tidak tersedia';
-              final hasToken = snapshot.data != null && snapshot.data!.isNotEmpty;
+              final hasToken =
+                  snapshot.data != null && snapshot.data!.isNotEmpty;
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,7 +145,7 @@ class _FcmTokenCardState extends State<FcmTokenCard> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ElevatedButton.icon(
+                  AppGlassAction.elevatedIcon(
                     onPressed: hasToken
                         ? () {
                             Clipboard.setData(ClipboardData(text: token));
@@ -198,24 +200,22 @@ class _FcmTokenCardState extends State<FcmTokenCard> {
                               : (subscribed
                                     ? 'Aktif menerima broadcast kelas'
                                     : 'Berhenti berlangganan topic kelas'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: c.muted,
-                          ),
+                          style: TextStyle(fontSize: 12, color: c.muted),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 12),
-                  OutlinedButton(
+                  AppGlassAction.outlined(
                     onPressed: (kIsWeb || _isUpdatingTopic)
                         ? null
                         : _handleToggleTopic,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: subscribed ? c.danger : c.success,
                       side: BorderSide(
-                        color: (subscribed ? c.danger : c.success)
-                            .withValues(alpha: 0.5),
+                        color: (subscribed ? c.danger : c.success).withValues(
+                          alpha: 0.5,
+                        ),
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(999),

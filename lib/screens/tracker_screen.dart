@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import '../widgets/trail_sketch.dart';
 
 import 'dart:async';
@@ -191,11 +193,11 @@ class _TrackerScreenState extends State<TrackerScreen> {
         builder: (ctx) => AlertDialog(
           title: const Text('Hapus rute dari perangkat?'),
           actions: [
-            TextButton(
+            AppGlassAction.text(
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Batal'),
             ),
-            FilledButton(
+            AppGlassAction.filled(
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Hapus'),
             ),
@@ -331,7 +333,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     ),
                   ),
                   onTap: () => Navigator.pop(ctx, (f, false)),
-                  trailing: IconButton(
+                  trailing: AppGlassAction.icon(
                     tooltip: 'Hapus perjalanan',
                     onPressed: () => Navigator.pop(ctx, (f, true)),
                     icon: const Icon(Icons.delete_outline),
@@ -413,7 +415,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
     elevation: 4,
     shadowColor: Colors.black38,
     shape: const CircleBorder(),
-    child: IconButton(
+    child: AppGlassAction.icon(
       tooltip: label,
       onPressed: onTap,
       icon: loading
@@ -613,7 +615,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         ),
         const SizedBox(height: 18),
         if (warning != null)
-          TextButton(
+          AppGlassAction.text(
             onPressed: active ? null : Geolocator.openAppSettings,
             child: Text(
               warning!,
@@ -636,7 +638,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         SizedBox(
           width: double.infinity,
           height: 56,
-          child: FilledButton.icon(
+          child: AppGlassAction.filledIcon(
             style: FilledButton.styleFrom(
               backgroundColor: active ? panelInk : DiscordColors.blurple,
               foregroundColor: active ? panelShade : Colors.white,

@@ -145,11 +145,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           title: const Text('Hapus untuk semua?'),
           content: Text(m.body, maxLines: 3, overflow: TextOverflow.ellipsis),
           actions: [
-            TextButton(
+            AppGlassAction.text(
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Batal'),
             ),
-            FilledButton(
+            AppGlassAction.filled(
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Hapus'),
             ),
@@ -173,11 +173,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             ),
           ),
           actions: [
-            TextButton(
+            AppGlassAction.text(
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Batal'),
             ),
-            FilledButton(
+            AppGlassAction.filled(
               onPressed: () {
                 if (value.trim().isNotEmpty) Navigator.pop(ctx, value.trim());
               },
@@ -273,11 +273,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               ),
             ),
             actions: [
-              TextButton(
+              AppGlassAction.text(
                 onPressed: () => Navigator.pop(ctx, false),
                 child: const Text('Batal'),
               ),
-              FilledButton(
+              AppGlassAction.filled(
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('Kirim'),
               ),
@@ -786,7 +786,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           child: Divider(color: c.border, height: 1),
         ),
         actions: [
-          IconButton(
+          AppGlassAction.icon(
             tooltip: 'Panggilan suara',
             icon: const Icon(Icons.call_outlined),
             onPressed: () => CallScreen.present(
@@ -796,7 +796,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               video: false,
             ),
           ),
-          IconButton(
+          AppGlassAction.icon(
             tooltip: 'Panggilan video',
             icon: const Icon(Icons.videocam_outlined),
             onPressed: () => CallScreen.present(
@@ -806,7 +806,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               video: true,
             ),
           ),
-          IconButton(
+          AppGlassAction.icon(
             tooltip: 'Cari pesan',
             icon: const Icon(Icons.search),
             onPressed: () => Navigator.push(
@@ -897,7 +897,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                trailing: IconButton(
+                trailing: AppGlassAction.icon(
                   icon: const Icon(Icons.close),
                   onPressed: () => setState(() => _reply = null),
                 ),
@@ -944,7 +944,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 style: TextStyle(color: c.muted),
               ),
               const SizedBox(height: 16),
-              FilledButton.icon(
+              AppGlassAction.filledIcon(
                 onPressed: _loadInitial,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Coba lagi'),
@@ -1054,7 +1054,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         child: _recording
             ? Row(
                 children: [
-                  IconButton(
+                  AppGlassAction.icon(
                     onPressed: _busy ? null : () => _voice(cancel: true),
                     icon: Icon(Icons.delete_outline, color: c.danger),
                     tooltip: 'Batalkan',
@@ -1106,7 +1106,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       ),
                     ),
                   ),
-                  IconButton(
+                  AppGlassAction.icon(
                     onPressed: _busy ? null : () => _voice(),
                     icon: Icon(Icons.send, color: c.accent),
                     tooltip: 'Kirim rekaman',
@@ -1115,7 +1115,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               )
             : Row(
                 children: [
-                  IconButton(
+                  AppGlassAction.icon(
                     onPressed: _busy ? null : _pick,
                     tooltip: 'Foto atau dokumen',
                     style: IconButton.styleFrom(backgroundColor: c.surfaceAlt),
@@ -1123,42 +1123,40 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: GlassFieldSurface(
-                      child: TextField(
-                        focusNode: _focus,
-                        onChanged: _typingChanged,
-                        controller: _textCtrl,
-                        textCapitalization: TextCapitalization.sentences,
-                        minLines: 1,
-                        maxLines: 4,
-                        onSubmitted: (_) => _sendText(),
-                        decoration: InputDecoration(
-                          hintText: widget.isGroup
-                              ? 'Pesan $_roomTitle'
-                              : 'Pesan @$_roomTitle',
-                          filled: true,
-                          fillColor: c.surfaceAlt.withValues(alpha: .44),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            borderSide: BorderSide.none,
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            borderSide: BorderSide.none,
-                          ),
+                    child: AppGlassTextField(
+                      focusNode: _focus,
+                      onChanged: _typingChanged,
+                      controller: _textCtrl,
+                      textCapitalization: TextCapitalization.sentences,
+                      minLines: 1,
+                      maxLines: 4,
+                      onSubmitted: (_) => _sendText(),
+                      decoration: InputDecoration(
+                        hintText: widget.isGroup
+                            ? 'Pesan $_roomTitle'
+                            : 'Pesan @$_roomTitle',
+                        filled: true,
+                        fillColor: Colors.transparent,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: BorderSide.none,
                         ),
                       ),
                     ),
                   ),
-                  IconButton(
+                  AppGlassAction.icon(
                     onPressed: _busy ? null : () => _voice(),
                     tooltip: 'Rekam pesan suara',
                     icon: const Icon(Icons.mic_none_rounded, size: 23),
@@ -1166,7 +1164,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   SizedBox(
                     width: 44,
                     height: 44,
-                    child: IconButton(
+                    child: AppGlassAction.icon(
                       onPressed: _sendText,
                       style: IconButton.styleFrom(
                         backgroundColor: c.accent,

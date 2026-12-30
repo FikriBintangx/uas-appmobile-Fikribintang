@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'dart:io';
 import 'dart:async';
 
@@ -190,7 +192,7 @@ class _ChatAttachmentState extends State<ChatAttachment> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
+              AppGlassAction.icon(
                 tooltip: playing ? 'Jeda pesan suara' : 'Putar pesan suara',
                 onPressed: busy ? null : () => open(ext),
                 icon: busy

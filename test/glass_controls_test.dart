@@ -17,24 +17,24 @@ void main() {
           home: Scaffold(
             body: Column(
               children: [
-                GlassFieldSurface(child: TextField(controller: controller)),
-                FilledButton(
+                AppGlassTextField(controller: controller),
+                AppGlassAction.filled(
                   onPressed: () => clicked.add('filled'),
                   child: const Text('Filled'),
                 ),
-                OutlinedButton(
+                AppGlassAction.outlined(
                   onPressed: () => clicked.add('outline'),
                   child: const Text('Outline'),
                 ),
-                TextButton(
+                AppGlassAction.text(
                   onPressed: () => clicked.add('text'),
                   child: const Text('Text'),
                 ),
-                IconButton(
+                AppGlassAction.icon(
                   onPressed: () => clicked.add('icon'),
                   icon: const Icon(Icons.add),
                 ),
-                ElevatedButton(
+                AppGlassAction.elevated(
                   onPressed: () => clicked.add('elevated'),
                   child: const Text('Elevated'),
                 ),
@@ -44,9 +44,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'uji input');
+      await tester.enterText(find.byType(EditableText), 'uji input');
       expect(controller.text, 'uji input');
-      expect(find.byType(GlassContainer), findsAtLeastNWidgets(5));
+      expect(find.byType(GlassButton), findsAtLeastNWidgets(5));
       for (final label in ['Filled', 'Outline', 'Text', 'Elevated']) {
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();

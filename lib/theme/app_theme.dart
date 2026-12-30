@@ -156,14 +156,14 @@ class AppTheme {
       useMaterial3: true,
       brightness: b,
       colorScheme: scheme,
-      scaffoldBackgroundColor: c.bg,
+      scaffoldBackgroundColor: Colors.transparent,
       extensions: [c],
       dividerColor: c.border,
       dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
       splashFactory:
           InkRipple.splashFactory, // InkSparkle pakai shader, berat di emulator
       appBarTheme: AppBarTheme(
-        backgroundColor: c.bg,
+        backgroundColor: Colors.transparent,
         foregroundColor: c.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -179,8 +179,8 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: c.muted),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: c.surfaceAlt.withValues(alpha: .44),
+        filled: false,
+        fillColor: Colors.transparent,
         labelStyle: TextStyle(color: c.muted),
         floatingLabelStyle: TextStyle(color: c.accent),
         prefixIconColor: c.faint,
@@ -219,7 +219,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-        ).copyWith(backgroundBuilder: glassButtonLayer),
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -228,7 +228,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-        ).copyWith(backgroundBuilder: glassButtonLayer),
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -237,14 +237,11 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-        ).copyWith(backgroundBuilder: glassButtonLayer),
+        ),
       ),
-      iconButtonTheme: IconButtonThemeData(
-        style: ButtonStyle(backgroundBuilder: glassIconLayer),
-      ),
+      iconButtonTheme: IconButtonThemeData(style: const ButtonStyle()),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: c.accent)
-            .copyWith(backgroundBuilder: glassButtonLayer),
+        style: TextButton.styleFrom(foregroundColor: c.accent),
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
@@ -316,20 +313,24 @@ class DCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dc;
     final radius = BorderRadius.circular(22);
-    return Material(
-      color: color ?? c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: borderColor != null
-            ? BorderSide(color: borderColor!)
-            : (context.isDark ? BorderSide.none : BorderSide(color: c.border)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: padding == null
-            ? child
-            : Padding(padding: padding!, child: child),
+    return GlassPanel(
+      tint: color ?? c.surface,
+      radius: 24,
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: borderColor == null
+              ? BorderSide.none
+              : BorderSide(color: borderColor!),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: padding == null
+              ? child
+              : Padding(padding: padding!, child: child),
+        ),
       ),
     );
   }
@@ -342,7 +343,7 @@ class ThemeToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    return IconButton(
+    return AppGlassAction.icon(
       tooltip: dark ? 'Mode terang' : 'Mode gelap',
       onPressed: () => ThemeController.toggle(context),
       icon: AnimatedSwitcher(

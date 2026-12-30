@@ -88,7 +88,9 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 1),
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
                               color: c.accent,
                               borderRadius: BorderRadius.circular(6),
@@ -146,7 +148,9 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                         if (i > 0) Divider(height: 1, color: c.border),
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 12),
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                           child: Row(
                             children: [
                               Text(

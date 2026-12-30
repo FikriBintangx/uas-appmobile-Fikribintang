@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'tracker_screen.dart';
 
 import 'dart:async';
@@ -223,7 +225,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         title: const Text('Dashboard'),
         actions: [
           const ThemeToggleButton(),
-          IconButton(
+          AppGlassAction.icon(
             icon: Icon(Icons.logout_rounded, color: c.danger),
             onPressed: _logout,
             tooltip: 'Logout',
@@ -277,7 +279,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: TextStyle(fontSize: 13, color: c.muted),
                       ),
                       const SizedBox(height: 18),
-                      FilledButton.icon(
+                      AppGlassAction.filledIcon(
                         onPressed: _retry,
                         icon: const Icon(Icons.refresh_rounded, size: 18),
                         label: const Text('Coba lagi'),
@@ -413,7 +415,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 14),
                     SizedBox(
                       width: double.infinity,
-                      child: FilledButton.icon(
+                      child: AppGlassAction.filledIcon(
                         onPressed: () => _openProfile(p),
                         icon: const Icon(Icons.edit_rounded, size: 18),
                         label: const Text('Edit Profil'),

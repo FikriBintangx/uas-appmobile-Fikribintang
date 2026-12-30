@@ -119,25 +119,23 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ? null
             : BackButton(onPressed: widget.onBack),
         title: _searching
-            ? GlassFieldSurface(
-                child: TextField(
-                  controller: _searchCtrl,
-                  autofocus: true,
-                  onChanged: (_) => setState(() {}),
-                  style: TextStyle(color: c.ink, fontSize: 15),
-                  decoration: InputDecoration(
-                    hintText: 'Cari nama atau pesan...',
-                    hintStyle: TextStyle(color: c.faint),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                  ),
+            ? AppGlassTextField(
+                controller: _searchCtrl,
+                autofocus: true,
+                onChanged: (_) => setState(() {}),
+                style: TextStyle(color: c.ink, fontSize: 15),
+                decoration: InputDecoration(
+                  hintText: 'Cari nama atau pesan...',
+                  hintStyle: TextStyle(color: c.faint),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
                 ),
               )
             : const Text('Pesan'),
         actions: [
-          IconButton(
+          AppGlassAction.icon(
             tooltip: _searching ? 'Tutup pencarian' : 'Cari chat',
             icon: Icon(
               _searching ? Icons.close_rounded : Icons.search_rounded,
@@ -154,7 +152,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       ),
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: widget.bottomClearance),
-        child: FloatingActionButton(
+        child: AppGlassAction.fab(
           onPressed: _openContacts,
           backgroundColor: c.accent.withValues(alpha: .86),
           foregroundColor: Colors.white,
@@ -186,7 +184,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       style: TextStyle(color: c.muted),
                     ),
                     const SizedBox(height: 16),
-                    FilledButton.icon(
+                    AppGlassAction.filledIcon(
                       onPressed: _refresh,
                       icon: const Icon(Icons.refresh_rounded, size: 18),
                       label: const Text('Coba lagi'),
@@ -274,7 +272,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             ),
                           ),
                         ),
-                        IconButton(
+                        AppGlassAction.icon(
                           onPressed: _openContacts,
                           tooltip: 'Pesan langsung baru',
                           icon: const Icon(Icons.add_rounded),

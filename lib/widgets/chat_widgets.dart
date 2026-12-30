@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'chat_attachment.dart';
 
 import 'package:flutter/material.dart';
@@ -331,7 +333,7 @@ class MessageBubble extends StatelessWidget {
                         if (message.isMine && status != null)
                           StatusTick(status: status!, size: 13),
                         if (failed && onRetry != null)
-                          TextButton(
+                          AppGlassAction.text(
                             onPressed: onRetry,
                             style: TextButton.styleFrom(
                               foregroundColor: c.danger,

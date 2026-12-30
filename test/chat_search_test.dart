@@ -40,11 +40,11 @@ void main() {
         return page([message(9, 'Tes live result')]);
       }),
     );
-    await tester.enterText(find.byType(TextField), 't');
+    await tester.enterText(find.byType(EditableText), 't');
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.enterText(find.byType(TextField), 'te');
+    await tester.enterText(find.byType(EditableText), 'te');
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.enterText(find.byType(TextField), 'tes');
+    await tester.enterText(find.byType(EditableText), 'tes');
     await tester.pump(const Duration(milliseconds: 259));
     expect(calls, isEmpty);
     expect(find.text('Mencari…'), findsOneWidget);
@@ -65,9 +65,9 @@ void main() {
         return search == 'lama' ? old.future : latest.future;
       }, dark: true),
     );
-    await tester.enterText(find.byType(TextField), 'lama');
+    await tester.enterText(find.byType(EditableText), 'lama');
     await tester.pump(const Duration(milliseconds: 260));
-    await tester.enterText(find.byType(TextField), 'baru');
+    await tester.enterText(find.byType(EditableText), 'baru');
     await tester.pump(const Duration(milliseconds: 260));
     latest.complete(page([message(2, 'Hasil terbaru')]));
     await tester.pump();
@@ -84,7 +84,7 @@ void main() {
     await tester.pumpWidget(
       app((_, {required search, beforeId}) => pending.future),
     );
-    await tester.enterText(find.byType(TextField), 'tes');
+    await tester.enterText(find.byType(EditableText), 'tes');
     await tester.pump(const Duration(milliseconds: 260));
     await tester.tap(find.byTooltip('Hapus pencarian'));
     await tester.pump();
@@ -109,7 +109,7 @@ void main() {
             : page([message(5, 'Tes kelima')]);
       }),
     );
-    await tester.enterText(find.byType(TextField), 'tes');
+    await tester.enterText(find.byType(EditableText), 'tes');
     await tester.pump();
     await tester.tap(find.byTooltip('Cari sekarang'));
     await tester.pump();
@@ -131,7 +131,7 @@ void main() {
         return page([]);
       }),
     );
-    await tester.enterText(find.byType(TextField), 'tidak ada');
+    await tester.enterText(find.byType(EditableText), 'tidak ada');
     await tester.pump(const Duration(milliseconds: 260));
     await tester.pump();
     expect(find.text('Gagal mencari. Coba lagi'), findsOneWidget);

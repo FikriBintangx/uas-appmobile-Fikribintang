@@ -82,21 +82,19 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Ubah nama grup'),
-        content: GlassFieldSurface(
-          child: TextField(
-            controller: ctrl,
-            autofocus: true,
-            maxLength: 100,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Nama grup'),
-          ),
+        content: AppGlassTextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLength: 100,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(hintText: 'Nama grup'),
         ),
         actions: [
-          TextButton(
+          AppGlassAction.text(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
           ),
-          FilledButton(
+          AppGlassAction.filled(
             onPressed: () {
               final value = ctrl.text.trim();
               if (value.isNotEmpty) Navigator.pop(ctx, value);
@@ -118,11 +116,11 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
           title: Text(title),
           content: Text(detail),
           actions: [
-            TextButton(
+            AppGlassAction.text(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Batal'),
             ),
-            FilledButton(
+            AppGlassAction.filled(
               style: FilledButton.styleFrom(
                 backgroundColor: context.dc.danger,
                 foregroundColor: Colors.white,
@@ -203,7 +201,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
           ? Center(
               child: _error == null
                   ? const CircularProgressIndicator()
-                  : TextButton(
+                  : AppGlassAction.text(
                       onPressed: _load,
                       child: Text('$_error · Coba lagi'),
                     ),
@@ -245,7 +243,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
                       if (group.canRename)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 16, 20, 7),
-                          child: OutlinedButton.icon(
+                          child: AppGlassAction.outlinedIcon(
                             onPressed: _busy ? null : _rename,
                             icon: const Icon(Icons.edit_outlined),
                             label: const Text('Ubah nama grup'),
@@ -321,7 +319,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
                       if (group.canDisband)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-                          child: OutlinedButton.icon(
+                          child: AppGlassAction.outlinedIcon(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: c.danger,
                               side: BorderSide(

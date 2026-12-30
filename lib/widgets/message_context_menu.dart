@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -117,7 +119,7 @@ class MessageContextMenu extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           for (final e in ['❤️', '👍', '😂', '😭'])
-                            IconButton(
+                            AppGlassAction.icon(
                               tooltip: 'Reaksi $e',
                               onPressed: () => choose(e),
                               style: IconButton.styleFrom(

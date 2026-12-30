@@ -73,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   InputDecoration _inputDeco(String label, IconData icon, {String? errorText}) {
     return InputDecoration(
-      labelText: label,
+      hintText: label,
       prefixIcon: Icon(icon, size: 20),
       errorText: errorText,
     );
@@ -139,6 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 20),
             const SectionLabel('Data Mahasiswa'),
             GlassFieldSurface(
+              label: 'Nama lengkap',
               child: TextFormField(
                 controller: _name,
                 style: TextStyle(color: c.ink),
@@ -152,6 +153,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             GlassFieldSurface(
+              label: 'NIM',
               child: TextFormField(
                 controller: _nim,
                 style: TextStyle(color: c.ink),
@@ -165,6 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             GlassFieldSurface(
+              label: 'Program Studi',
               child: TextFormField(
                 controller: _prodi,
                 style: TextStyle(color: c.ink),
@@ -178,6 +181,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             GlassFieldSurface(
+              label: 'Angkatan',
               child: TextFormField(
                 controller: _angkatan,
                 keyboardType: TextInputType.number,
@@ -191,6 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             GlassFieldSurface(
+              label: 'No. HP',
               child: TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
@@ -203,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton.icon(
+            AppGlassAction.filledIcon(
               onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),

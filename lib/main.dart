@@ -65,6 +65,8 @@ class MyApp extends StatelessWidget {
         darkTheme: AppTheme.dark(),
         themeMode: mode,
         themeAnimationDuration: const Duration(milliseconds: 280),
+        builder: (context, child) =>
+            AppGlassBackdrop(child: child ?? const SizedBox.shrink()),
         home: const SplashScreen(),
       ),
     );
@@ -267,94 +269,86 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 440),
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-                        decoration: BoxDecoration(
-                          color: context.isDark
-                              ? const Color(0xFF313338)
-                              : c.surface,
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x26000000),
-                              blurRadius: 12,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Center(
-                              child: Container(
-                                width: 60,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  color: c.accent,
-                                  borderRadius: BorderRadius.circular(28),
-                                ),
-                                child: const Icon(
-                                  Icons.forum_rounded,
-                                  size: 30,
-                                  color: Colors.white,
+                      child: GlassPanel(
+                        radius: 28,
+                        tint: context.isDark
+                            ? const Color(0xff313338)
+                            : c.surface,
+                        tintOpacity: .70,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Center(
+                                child: Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    color: c.accent,
+                                    borderRadius: BorderRadius.circular(28),
+                                  ),
+                                  child: const Icon(
+                                    Icons.forum_rounded,
+                                    size: 30,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 18),
-                            Text(
-                              _isRegisterMode
-                                  ? 'Buat akun baru'
-                                  : 'Selamat datang kembali!',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
-                                color: c.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _isRegisterMode
-                                  ? 'Daftar dengan email atau akun Google.'
-                                  : 'Senang melihatmu lagi. Masuk untuk lanjut.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 14, color: c.muted),
-                            ),
-                            const SizedBox(height: 24),
-                            if (_errorMessage != null) ...[
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: c.dangerSoft,
-                                  borderRadius: BorderRadius.circular(16),
+                              const SizedBox(height: 18),
+                              Text(
+                                _isRegisterMode
+                                    ? 'Buat akun baru'
+                                    : 'Selamat datang kembali!',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.3,
+                                  color: c.ink,
                                 ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.error_outline_rounded,
-                                      size: 18,
-                                      color: c.danger,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        _errorMessage!,
-                                        style: TextStyle(
-                                          color: c.danger,
-                                          fontSize: 13,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                _isRegisterMode
+                                    ? 'Daftar dengan email atau akun Google.'
+                                    : 'Senang melihatmu lagi. Masuk untuk lanjut.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 14, color: c.muted),
+                              ),
+                              const SizedBox(height: 24),
+                              if (_errorMessage != null) ...[
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: c.dangerSoft,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.error_outline_rounded,
+                                        size: 18,
+                                        color: c.danger,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          _errorMessage!,
+                                          style: TextStyle(
+                                            color: c.danger,
+                                            fontSize: 13,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-                            if (_isRegisterMode) ...[
-                              _fieldLabel('NAMA LENGKAP'),
-                              GlassFieldSurface(
-                                child: TextField(
+                                const SizedBox(height: 16),
+                              ],
+                              if (_isRegisterMode) ...[
+                                _fieldLabel('NAMA LENGKAP'),
+                                AppGlassTextField(
                                   controller: _nameController,
                                   textCapitalization: TextCapitalization.words,
                                   textInputAction: TextInputAction.next,
@@ -365,14 +359,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-                            _fieldLabel('EMAIL', required: true),
-                            Semantics(
-                              identifier: 'login_email',
-                              child: GlassFieldSurface(
-                                child: TextField(
+                                const SizedBox(height: 16),
+                              ],
+                              _fieldLabel('EMAIL', required: true),
+                              Semantics(
+                                identifier: 'login_email',
+                                child: AppGlassTextField(
                                   controller: _emailController,
                                   keyboardType: TextInputType.emailAddress,
                                   textInputAction: TextInputAction.next,
@@ -384,13 +376,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                            _fieldLabel('PASSWORD', required: true),
-                            Semantics(
-                              identifier: 'login_password',
-                              child: GlassFieldSurface(
-                                child: TextField(
+                              const SizedBox(height: 16),
+                              _fieldLabel('PASSWORD', required: true),
+                              Semantics(
+                                identifier: 'login_password',
+                                child: AppGlassTextField(
                                   controller: _passwordController,
                                   obscureText: _obscurePassword,
                                   style: TextStyle(color: c.ink),
@@ -400,7 +390,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     prefixIcon: const Icon(
                                       Icons.lock_outline_rounded,
                                     ),
-                                    suffixIcon: IconButton(
+                                    suffixIcon: AppGlassAction.icon(
                                       onPressed: () => setState(
                                         () => _obscurePassword =
                                             !_obscurePassword,
@@ -414,182 +404,190 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                            ),
-                            if (!_isRegisterMode) ...[
-                              const SizedBox(height: 8),
-                              InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: _busy
-                                    ? null
-                                    : () => setState(
-                                        () => _rememberLogin = !_rememberLogin,
-                                      ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 4,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Checkbox(
-                                        value: _rememberLogin,
-                                        onChanged: _busy
-                                            ? null
-                                            : (v) => setState(
-                                                () =>
-                                                    _rememberLogin = v ?? false,
+                              if (!_isRegisterMode) ...[
+                                const SizedBox(height: 8),
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: _busy
+                                      ? null
+                                      : () => setState(
+                                          () =>
+                                              _rememberLogin = !_rememberLogin,
+                                        ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Checkbox(
+                                          value: _rememberLogin,
+                                          onChanged: _busy
+                                              ? null
+                                              : (v) => setState(
+                                                  () => _rememberLogin =
+                                                      v ?? false,
+                                                ),
+                                        ),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Ingat saya',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: c.ink,
+                                                ),
                                               ),
+                                              Text(
+                                                'Tetap masuk di perangkat ini',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: c.muted,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 18),
+                              AppGlassAction.filled(
+                                onPressed: _busy ? null : _submitEmailAuth,
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(48),
+                                  disabledBackgroundColor: c.accent.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                ),
+                                child: _isLoading
+                                    ? const CupertinoActivityIndicator(
+                                        radius: 10,
+                                        color: Colors.white,
+                                      )
+                                    : Text(
+                                        _isRegisterMode ? 'Daftar' : 'Masuk',
                                       ),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              'Ingat saya',
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Divider(
+                                      color: c.faint.withValues(alpha: 0.25),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      'ATAU',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.6,
+                                        color: c.faint,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Divider(
+                                      color: c.faint.withValues(alpha: 0.25),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              AppGlassAction.outlined(
+                                onPressed: _busy ? null : _signInWithGoogle,
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(48),
+                                  side: BorderSide(
+                                    color: c.faint.withValues(alpha: 0.3),
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  backgroundColor: context.isDark
+                                      ? const Color(0xFF2B2D31)
+                                      : Colors.white,
+                                  foregroundColor: c.ink,
+                                ),
+                                child: _isGoogleLoading
+                                    ? CupertinoActivityIndicator(
+                                        radius: 10,
+                                        color: c.ink,
+                                      )
+                                    : Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const _GoogleGLogo(size: 18),
+                                          const SizedBox(width: 10),
+                                          Flexible(
+                                            child: Text(
+                                              _isRegisterMode
+                                                  ? 'Daftar dengan Google'
+                                                  : 'Lanjutkan dengan Google',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600,
                                                 color: c.ink,
                                               ),
                                             ),
-                                            Text(
-                                              'Tetap masuk di perangkat ini',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: c.muted,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 18),
-                            FilledButton(
-                              onPressed: _busy ? null : _submitEmailAuth,
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(48),
-                                disabledBackgroundColor: c.accent.withValues(
-                                  alpha: 0.6,
-                                ),
-                              ),
-                              child: _isLoading
-                                  ? const CupertinoActivityIndicator(
-                                      radius: 10,
-                                      color: Colors.white,
-                                    )
-                                  : Text(_isRegisterMode ? 'Daftar' : 'Masuk'),
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Divider(
-                                    color: c.faint.withValues(alpha: 0.25),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  child: Text(
-                                    'ATAU',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.6,
-                                      color: c.faint,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Divider(
-                                    color: c.faint.withValues(alpha: 0.25),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            OutlinedButton(
-                              onPressed: _busy ? null : _signInWithGoogle,
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(48),
-                                side: BorderSide(
-                                  color: c.faint.withValues(alpha: 0.3),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                backgroundColor: context.isDark
-                                    ? const Color(0xFF2B2D31)
-                                    : Colors.white,
-                                foregroundColor: c.ink,
-                              ),
-                              child: _isGoogleLoading
-                                  ? CupertinoActivityIndicator(
-                                      radius: 10,
-                                      color: c.ink,
-                                    )
-                                  : Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        const _GoogleGLogo(size: 18),
-                                        const SizedBox(width: 10),
-                                        Text(
-                                          _isRegisterMode
-                                              ? 'Daftar dengan Google'
-                                              : 'Lanjutkan dengan Google',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: c.ink,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  _isRegisterMode
-                                      ? 'Sudah punya akun?'
-                                      : 'Belum punya akun?',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: c.muted,
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: _busy
-                                      ? null
-                                      : () => setState(() {
-                                          _isRegisterMode = !_isRegisterMode;
-                                          _errorMessage = null;
-                                        }),
-                                  child: Text(
-                                    _isRegisterMode ? 'Masuk' : 'Daftar',
+                                        ],
+                                      ),
+                              ),
+                              const SizedBox(height: 14),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 4,
+                                runSpacing: 4,
+                                children: [
+                                  Text(
+                                    _isRegisterMode
+                                        ? 'Sudah punya akun?'
+                                        : 'Belum punya akun?',
                                     style: TextStyle(
                                       fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: c.accent,
+                                      color: c.muted,
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Firebase Auth & Cloud Messaging • Global Institute',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: c.faint, fontSize: 12),
-                            ),
-                          ],
+                                  AppGlassAction.text(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => setState(() {
+                                            _isRegisterMode = !_isRegisterMode;
+                                            _errorMessage = null;
+                                          }),
+                                    child: Text(
+                                      _isRegisterMode ? 'Masuk' : 'Daftar',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: c.accent,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Firebase Auth & Cloud Messaging • Global Institute',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: c.faint, fontSize: 12),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -635,7 +633,7 @@ class _LoginThemeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    return IconButton(
+    return AppGlassAction.icon(
       tooltip: dark ? 'Mode terang' : 'Mode gelap',
       onPressed: () => ThemeController.toggle(context),
       icon: Icon(

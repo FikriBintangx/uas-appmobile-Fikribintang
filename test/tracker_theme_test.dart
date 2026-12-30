@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:login_firebase/screens/tracker_screen.dart';
 import 'package:login_firebase/theme/app_theme.dart';
+import 'package:login_firebase/widgets/glass_controls.dart';
 
 void main() {
   testWidgets('Gradasi tracker dan angka mengikuti perubahan tema', (
@@ -57,7 +58,11 @@ void main() {
       );
       final page = tester.getRect(find.byType(Scaffold));
       expect(shade.bottom, closeTo(page.bottom, 1));
-      final button = tester.getRect(find.byType(FilledButton));
+      final button = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w is AppGlassAction && w.kind == GlassActionKind.filled,
+        ),
+      );
       expect(button.bottom, lessThanOrEqualTo(page.bottom - 96));
       final gradient = tester
           .widgetList<DecoratedBox>(find.byType(DecoratedBox))

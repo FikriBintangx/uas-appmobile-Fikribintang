@@ -1,3 +1,4 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:login_firebase/api/api_service.dart';
@@ -90,7 +91,7 @@ class _InboxScreenState extends State<InboxScreen> {
             : BackButton(onPressed: widget.onBack),
         title: const Text('Kotak Masuk'),
         actions: [
-          IconButton(
+          AppGlassAction.icon(
             icon: Icon(Icons.done_all_rounded, color: c.accent),
             tooltip: 'Tandai semua dibaca',
             onPressed: _markAllRead,
@@ -365,7 +366,10 @@ class _ErrorView extends StatelessWidget {
               style: TextStyle(color: c.muted),
             ),
             const SizedBox(height: 14),
-            FilledButton(onPressed: onRetry, child: const Text('Coba lagi')),
+            AppGlassAction.filled(
+              onPressed: onRetry,
+              child: const Text('Coba lagi'),
+            ),
           ],
         ),
       ),

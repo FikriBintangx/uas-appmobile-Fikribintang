@@ -136,7 +136,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
       appBar: AppBar(
         title: Text(_group ? 'Grup baru' : 'Pilih Kontak'),
         actions: [
-          TextButton.icon(
+          AppGlassAction.textIcon(
             onPressed: _opening
                 ? null
                 : () => setState(() {
@@ -155,13 +155,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
           if (_group) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: GlassFieldSurface(
-                child: TextField(
-                  controller: _groupTitle,
-                  maxLength: 100,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(labelText: 'Nama grup'),
-                ),
+              child: AppGlassTextField(
+                controller: _groupTitle,
+                maxLength: 100,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(labelText: 'Nama grup'),
               ),
             ),
             if (_selected.isNotEmpty)
@@ -197,24 +195,22 @@ class _ContactsScreenState extends State<ContactsScreen> {
           ],
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: GlassFieldSurface(
-              child: TextField(
-                controller: _searchCtrl,
-                onChanged: _onSearchChanged,
-                decoration: InputDecoration(
-                  hintText: 'Cari nama, email, atau NIM...',
-                  prefixIcon: Icon(Icons.search_rounded, color: c.faint),
-                  filled: true,
-                  fillColor: c.surface.withValues(alpha: .44),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: c.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: c.border),
-                  ),
+            child: AppGlassTextField(
+              controller: _searchCtrl,
+              onChanged: _onSearchChanged,
+              decoration: InputDecoration(
+                hintText: 'Cari nama, email, atau NIM...',
+                prefixIcon: Icon(Icons.search_rounded, color: c.faint),
+                filled: true,
+                fillColor: Colors.transparent,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: c.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: c.border),
                 ),
               ),
             ),
@@ -252,7 +248,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                             style: TextStyle(color: c.muted),
                           ),
                           const SizedBox(height: 16),
-                          FilledButton.icon(
+                          AppGlassAction.filledIcon(
                             onPressed: () => setState(
                               () => _future = ApiService.getContacts(
                                 search: _searchCtrl.text,
@@ -329,7 +325,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: FilledButton(
+                child: AppGlassAction.filled(
                   onPressed:
                       !_opening &&
                           _selected.length >= 2 &&
