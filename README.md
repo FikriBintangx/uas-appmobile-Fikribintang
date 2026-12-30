@@ -22,7 +22,7 @@ Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://gith
 
 ## Galeri aplikasi
 
-14 tangkapan layar asli dari iQOO 12 (Android I2220), diambil pada 30 Desember 2026. Identitas akun, isi percakapan, foto kontak, alamat, lokasi GPS, dan waktu perjalanan pribadi disamarkan secara permanen untuk dokumentasi publik. Foto login berasal dari pengujian emulator sebelumnya; bukan tangkapan layar HP pada sesi ini.
+14 tangkapan layar asli dari iQOO 12 (Android I2220), diambil pada 30 Desember 2026. Nama serta teks percakapan yang dikonfirmasi pemilik sebagai data demo ditampilkan. Email, nomor HP, NIM akun, foto wajah, lokasi GPS, waktu perjalanan pribadi, dan thumbnail tangkapan layar dari aplikasi lain tetap disamarkan. Foto login berasal dari pengujian emulator sebelumnya; bukan tangkapan layar HP pada sesi ini.
 
 ### 01 / Dashboard & autentikasi
 
