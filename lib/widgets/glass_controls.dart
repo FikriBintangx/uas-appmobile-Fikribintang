@@ -175,23 +175,29 @@ class AppGlassAction extends StatelessWidget {
     };
     final explicitTint =
         backgroundColor ?? style?.backgroundColor?.resolve(states);
-    final isTinted = primary || (explicitTint != null && explicitTint.a > .05);
-    final baseTint = explicitTint ?? (primary ? scheme.primary : null);
-    final tint = enabled && baseTint != null
-        ? baseTint.withValues(alpha: primary ? .85 : .48)
-        : null;
+    // Keep the original accent on the glyph, not as an opaque glass fill.
+    final accent = explicitTint ?? scheme.primary;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final fallbackForeground = primary
-        ? scheme.onPrimary
+        ? accent
         : iconOnly
         ? (theme.iconTheme.color ?? scheme.onSurface)
         : scheme.primary;
-    final foreground =
+    final requestedForeground =
         foregroundColor ??
         style?.foregroundColor?.resolve(states) ??
         themedStyle?.foregroundColor?.resolve(states) ??
         (enabled
             ? fallbackForeground
             : scheme.onSurface.withValues(alpha: .38));
+    // White-on-solid CTA text needs a contrasting ink on a clear surface.
+    final foreground = !enabled
+        ? scheme.onSurface.withValues(alpha: .38)
+        : primary &&
+              (requestedForeground == Colors.white ||
+                  requestedForeground == scheme.onPrimary)
+        ? _legibleGlassInk(accent, scheme.surface, scheme.onSurface)
+        : requestedForeground;
     final min =
         style?.minimumSize?.resolve(states) ??
         themedStyle?.minimumSize?.resolve(states);
@@ -234,11 +240,24 @@ class AppGlassAction extends StatelessWidget {
       useOwnLayer: true,
       surfaceStyle: GlassSurfaceStyle.glass,
       quality: GlassQuality.standard,
-      style: isTinted ? GlassButtonStyle.prominent : GlassButtonStyle.filled,
-      tintColor: tint,
+      style: GlassButtonStyle.clear,
+      settings: LiquidGlassSettings.ios27Clear.copyWith(
+        thickness: 44,
+        refractiveIndex: 1.30,
+        chromaticAberration: .015,
+      ),
       shape: const LiquidRoundedSuperellipse(borderRadius: 999),
-      interactionScale: 1.07,
-      stretch: iconOnly ? .15 : .22,
+      interactionScale: reducedMotion ? 1.0 : (iconOnly ? 1.22 : 1.13),
+      stretch: reducedMotion ? 0 : (iconOnly ? .65 : .56),
+      resistance: .018,
+      persistPressOnDrag: true,
+      anchorStretch: true,
+      anchorStretchSettings: const AnchorStretchSettings(
+        intensity: .68,
+        squashFactor: .34,
+        translationDamping: .18,
+        bounciness: .25,
+      ),
       label: labelText,
       enabled: enabled,
       onTap: () {
@@ -264,6 +283,19 @@ class AppGlassAction extends StatelessWidget {
     );
     return tooltip == null ? action : Tooltip(message: tooltip!, child: action);
   }
+}
+
+// Keep the accent hue whenever it meets the contrast target; gently blend
+// toward the theme's readable ink otherwise, without tinting the glass.
+Color _legibleGlassInk(Color accent, Color surface, Color ink) {
+  final bg = surface.computeLuminance();
+  for (var step = 0; step <= 10; step++) {
+    final candidate = Color.lerp(accent.withValues(alpha: 1), ink, step / 10)!;
+    final fg = candidate.computeLuminance();
+    final ratio = fg > bg ? (fg + .05) / (bg + .05) : (bg + .05) / (fg + .05);
+    if (ratio >= 4.5) return candidate;
+  }
+  return ink;
 }
 
 /// Actual refractive text input for ordinary editing/search/password/composer.

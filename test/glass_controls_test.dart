@@ -56,4 +56,43 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('crystal glass holds and stretches without firing on drag', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: Center(
+            child: AppGlassAction.filled(
+              onPressed: () => taps++,
+              child: const Text('Jelly'),
+            ),
+          ),
+        ),
+      ),
+    );
+    final finder = find.byType(GlassButton);
+    final button = tester.widget<GlassButton>(finder);
+    expect(button.style, GlassButtonStyle.clear);
+    expect(button.settings!.glassColor.a, 0);
+    expect(button.settings!.frost, 0);
+    expect(button.settings!.refractiveIndex, greaterThan(1.2));
+    expect(button.stretch, greaterThan(.5));
+    expect(button.anchorStretchSettings!.bounciness, greaterThan(.2));
+    final gesture = await tester.startGesture(tester.getCenter(finder));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(taps, 0);
+    await gesture.moveBy(const Offset(40, 10));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(taps, 0);
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(taps, 0);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
 }

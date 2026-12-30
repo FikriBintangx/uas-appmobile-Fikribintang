@@ -18,7 +18,7 @@ Aplikasi Android untuk komunikasi mahasiswa dan dosen, penerimaan notifikasi, se
 
 Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi source versi **1.5.12+22**. Repository asal tetap terpisah.
 
-**[Unduh tugas.apk (rilis bertanda tangan v1.5.11)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest/download/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.11)
+**[Unduh tugas.apk (rilis terbaru)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest/download/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest)
 
 ## Galeri aplikasi
 
@@ -123,7 +123,7 @@ flutter run -d chrome -t tool/glass_review.dart
 ```
 Tambahkan `?screen=profile&theme=dark` pada URL untuk profil demo gelap. Pratinjau ini bukan rilis APK dan tidak mengirim data akun.
 
-**Catatan rilis:** Source 1.5.12 sedang disiapkan untuk APK dengan tanda tangan yang sama seperti perangkat iQOO. Link rilis permanen tetap menunjuk ke APK 1.5.11 yang telah ditandatangani hingga paket kompatibel berikutnya diterbitkan.
+**Liquid Glass 1.5.12:** Tombol crystal glass transparan tanpa isi warna solid, distorsi refraksi paraxial di tepian, dan deformasi elastis ketika ditekan atau digeser dengan pegas saat dilepas. Warna aksen berpindah ke ikon/teks untuk kontras; pengaturan kurangi animasi dihormati.
 
 Build APK:
 
@@ -138,7 +138,7 @@ flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:5001
 | Bukti | Status |
 | --- | --- |
 | CI source commit e0819c0 | [Passed](https://github.com/FikriBintangx/latihanfirebase/actions/runs/52689829022) |
-| Flutter analyze dan tests pada source versi 1.5.12 | Bersih, 39 tes lulus, termasuk login/profil pada tema terang/gelap |
+| Flutter analyze dan tests pada source versi 1.5.12 | Bersih, 40 tes lulus, termasuk login/profil terang/gelap dan gestur crystal glass |
 | Backend tests versi 1.5.6 | 9 lulus, termasuk MySQL disposable dan kontrol akses grup |
 | Maestro login pada pengujian sebelumnya | Validasi email dan form kosong lulus |
 | Perangkat fisik | iQOO 12 I2220, versi 1.5.6 terpasang |

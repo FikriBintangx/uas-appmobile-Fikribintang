@@ -46,13 +46,14 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(EditableText), findsWidgets);
           expect(find.byType(GlassButton), findsWidgets);
-          if (profile)
+          if (profile) {
             expect(
               find.byWidgetPredicate(
                 (w) => w is GlassFieldSurface && w.label == 'Nama lengkap',
               ),
               findsOneWidget,
             );
+          }
           expect(tester.takeException(), isNull);
         }
       }
