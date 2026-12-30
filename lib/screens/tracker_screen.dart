@@ -629,8 +629,8 @@ class _TrackerScreenState extends State<TrackerScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: active ? panelInk : DiscordColors.blurple,
               foregroundColor: active ? panelShade : Colors.white,
-              elevation: 6,
-              shadowColor: Colors.black87,
+              elevation: 3,
+              shadowColor: Colors.black.withValues(alpha: .22),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -805,7 +805,7 @@ class _MapShade extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              for (final alpha in const [0.0, .36, .84, .98])
+              for (final alpha in const [0.0, .20, .52, .78])
                 color.withValues(alpha: alpha),
             ],
             stops: const [0, .14, .29, 1],

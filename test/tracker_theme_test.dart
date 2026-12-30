@@ -25,6 +25,9 @@ void main() {
           .where((g) => g.begin == Alignment.topCenter && g.colors.length == 4);
       final colors = shades.single.colors;
       expect(colors.first.a, 0);
+      expect(colors[1].a, closeTo(.20, .01));
+      expect(colors[2].a, closeTo(.52, .01));
+      expect(colors.last.a, closeTo(.78, .01));
       expect(colors.last.withAlpha(255), dark ? Colors.black : Colors.white);
       final label = tester.element(find.text('0,00'));
       expect(
