@@ -197,6 +197,55 @@ class Conversation {
   );
 }
 
+class GroupMember {
+  final int id;
+  final String name;
+  final String? photoUrl;
+  final String role;
+  final bool canKick, canSetAdmin;
+  const GroupMember({
+    required this.id,
+    required this.name,
+    this.photoUrl,
+    required this.role,
+    required this.canKick,
+    required this.canSetAdmin,
+  });
+  factory GroupMember.fromJson(Map<String, dynamic> json) => GroupMember(
+    id: (json['id'] as num).toInt(),
+    name: json['name']?.toString() ?? 'Pengguna',
+    photoUrl: json['photo_url']?.toString(),
+    role: json['group_role']?.toString() ?? 'member',
+    canKick: json['can_kick'] == true,
+    canSetAdmin: json['can_set_admin'] == true,
+  );
+}
+
+class GroupDetails {
+  final int id;
+  final String title, myRole;
+  final bool canRename, canDisband;
+  final List<GroupMember> members;
+  const GroupDetails({
+    required this.id,
+    required this.title,
+    required this.myRole,
+    required this.canRename,
+    required this.canDisband,
+    required this.members,
+  });
+  factory GroupDetails.fromJson(Map<String, dynamic> json) => GroupDetails(
+    id: (json['id'] as num).toInt(),
+    title: json['title']?.toString() ?? 'Grup',
+    myRole: json['my_role']?.toString() ?? 'member',
+    canRename: json['can_rename'] == true,
+    canDisband: json['can_disband'] == true,
+    members: (json['members'] as List)
+        .map((m) => GroupMember.fromJson(m as Map<String, dynamic>))
+        .toList(),
+  );
+}
+
 /// Hasil GET /api/me/chats.
 class ChatList {
   final List<Conversation> chats;
@@ -216,10 +265,14 @@ class MessagePage {
   final bool typing;
   final String? cursor;
   final List<ChatMessage> changes;
+  final String? groupTitle;
+  final int? groupMemberCount;
   const MessagePage({
     this.typing = false,
     this.cursor,
     this.changes = const [],
+    this.groupTitle,
+    this.groupMemberCount,
     required this.messages,
     this.peer,
     required this.deliveredUpTo,

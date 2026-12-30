@@ -307,6 +307,135 @@ def chat_members(chat_id):
         "WHERE cm.conversation_id=%s ORDER BY u.name,u.id", (chat_id,))])
 
 
+def _group_role(row, uid):
+    return "owner" if row["created_by"] == uid else "admin" if row["is_group_admin"] else "member"
+
+
+def _group_access(chat_id, lock=False):
+    if not g.user:
+        return None
+    return query_one(
+        "SELECT c.created_by,c.title,cm.is_group_admin FROM conversations c "
+        "JOIN conversation_members cm ON cm.conversation_id=c.id "
+        "WHERE c.id=%s AND c.type='group' AND c.disbanded_at IS NULL AND cm.user_id=%s"
+        + (" FOR UPDATE" if lock else ""), (chat_id, g.user["id"]))
+
+
+def _group_info(chat_id, access):
+    uid = g.user["id"]
+    owner = access["created_by"]
+    role = _group_role(access, uid)
+    members = query_all(
+        "SELECT u.id,COALESCE(u.name,'Pengguna') AS name,u.photo_url,cm.is_group_admin "
+        "FROM conversation_members cm JOIN users u ON u.id=cm.user_id "
+        "WHERE cm.conversation_id=%s ORDER BY u.name,u.id", (chat_id,))
+    for member in members:
+        target_role = "owner" if member["id"] == owner else "admin" if member.pop("is_group_admin") else "member"
+        member.pop("is_group_admin", None)
+        member["group_role"] = target_role
+        member["can_kick"] = member["id"] != uid and target_role != "owner" and (
+            role == "owner" or (role == "admin" and target_role == "member"))
+        member["can_set_admin"] = role == "owner" and target_role != "owner" and member["id"] != uid
+    return {"id": chat_id, "title": access["title"], "my_role": role,
+            "can_rename": role in ("owner", "admin"), "can_disband": role == "owner",
+            "members": members}
+
+
+@bp.route("/chats/<int:chat_id>/group", methods=["GET", "PATCH", "DELETE"])
+@require_firebase_user
+def manage_group(chat_id):
+    if request.method == "GET":
+        access = _group_access(chat_id)
+        return ok(_group_info(chat_id, access)) if access else error("Grup tidak ditemukan", 404)
+    if not g.user:
+        return _need_login_first()
+    db = get_db()
+    db.begin()
+    disband = request.method == "DELETE"
+    try:
+        access = _group_access(chat_id, lock=True)
+        if not access:
+            db.rollback()
+            return error("Grup tidak ditemukan", 404)
+        role = _group_role(access, g.user["id"])
+        if disband:
+            if role != "owner":
+                db.rollback()
+                return error("Hanya pembuat grup yang dapat membubarkan", 403)
+            # Archive conversation/messages; revoke every membership. No message bytes deleted.
+            execute("UPDATE conversations SET disbanded_at=NOW() WHERE id=%s", (chat_id,))
+            execute("DELETE FROM conversation_members WHERE conversation_id=%s", (chat_id,))
+        else:
+            if role not in ("owner", "admin"):
+                db.rollback()
+                return error("Hanya admin yang dapat mengubah nama", 403)
+            body = request.get_json(silent=True)
+            title = body.get("title") if isinstance(body, dict) else None
+            if not isinstance(title, str) or not 1 <= len(title.strip()) <= 100:
+                db.rollback()
+                return error("Nama grup harus 1–100 karakter", 422)
+            execute("UPDATE conversations SET title=%s WHERE id=%s", (title.strip(), chat_id))
+            access["title"] = title.strip()
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    if disband:
+        from routes.call_api import close_group_calls
+        close_group_calls(chat_id, "group_disbanded")
+        return ok(None, "Grup dibubarkan")
+    return ok(_group_info(chat_id, access), "Nama grup diperbarui")
+
+
+@bp.route("/chats/<int:chat_id>/group/members/<int:member_id>", methods=["PATCH", "DELETE"])
+@require_firebase_user
+def manage_group_member(chat_id, member_id):
+    if not g.user:
+        return _need_login_first()
+    db = get_db()
+    db.begin()
+    kick = request.method == "DELETE"
+    try:
+        access = _group_access(chat_id, lock=True)
+        if not access:
+            db.rollback()
+            return error("Grup tidak ditemukan", 404)
+        role = _group_role(access, g.user["id"])
+        target = query_one(
+            "SELECT is_group_admin FROM conversation_members WHERE conversation_id=%s AND user_id=%s FOR UPDATE",
+            (chat_id, member_id))
+        if not target:
+            db.rollback()
+            return error("Anggota tidak ditemukan", 404)
+        if member_id == access["created_by"] or member_id == g.user["id"]:
+            db.rollback()
+            return error("Pembuat grup atau diri sendiri tidak dapat dikelola", 403)
+        if kick:
+            if role != "owner" and not (role == "admin" and not target["is_group_admin"]):
+                db.rollback()
+                return error("Anda tidak berhak mengeluarkan anggota ini", 403)
+            execute("DELETE FROM conversation_members WHERE conversation_id=%s AND user_id=%s",
+                    (chat_id, member_id))
+        else:
+            if role != "owner":
+                db.rollback()
+                return error("Hanya pembuat grup yang dapat mengatur admin", 403)
+            body = request.get_json(silent=True)
+            if not isinstance(body, dict) or type(body.get("admin")) is not bool:
+                db.rollback()
+                return error("Status admin tidak valid", 422)
+            execute("UPDATE conversation_members SET is_group_admin=%s WHERE conversation_id=%s AND user_id=%s",
+                    (body["admin"], chat_id, member_id))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    if kick:
+        from routes.call_api import close_group_calls
+        close_group_calls(chat_id, "membership_changed")
+    return ok(_group_info(chat_id, access), "Anggota dikeluarkan" if kick else "Peran diperbarui")
+
+
 # ================================================================
 #  3. PESAN
 # ================================================================
@@ -366,8 +495,14 @@ def get_messages(chat_id):
                      "JOIN users u ON u.id=cm.user_id "
                      "WHERE c.id=%s AND c.type='private' AND u.id<>%s",
                      (chat_id,g.user["id"]))
+    group = query_one(
+        "SELECT c.title AS group_title,COUNT(cm.user_id) AS member_count "
+        "FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id "
+        "WHERE c.id=%s AND c.type='group' GROUP BY c.id,c.title", (chat_id,))
     return ok(
         [_clean_message(r) for r in rows],
+        group_title=group["group_title"] if group else None,
+        group_member_count=group["member_count"] if group else None,
         delivered_up_to=delivered,
         read_up_to=read_id,
         has_more=has_more,

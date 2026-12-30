@@ -246,6 +246,45 @@ class ApiService {
         .toList();
   }
 
+  static Future<GroupDetails> getGroupDetails(int chatId) async {
+    final json = await _send('GET', '/me/chats/$chatId/group');
+    return GroupDetails.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  static Future<GroupDetails> renameGroup(int chatId, String title) async {
+    final json = await _send(
+      'PATCH',
+      '/me/chats/$chatId/group',
+      body: {'title': title},
+    );
+    return GroupDetails.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  static Future<GroupDetails> setGroupAdmin(
+    int chatId,
+    int memberId,
+    bool admin,
+  ) async {
+    final json = await _send(
+      'PATCH',
+      '/me/chats/$chatId/group/members/$memberId',
+      body: {'admin': admin},
+    );
+    return GroupDetails.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  static Future<GroupDetails> kickGroupMember(int chatId, int memberId) async {
+    final json = await _send(
+      'DELETE',
+      '/me/chats/$chatId/group/members/$memberId',
+    );
+    return GroupDetails.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  static Future<void> disbandGroup(int chatId) async {
+    await _send('DELETE', '/me/chats/$chatId/group');
+  }
+
   static Future<void> setPresence(String session, bool active) async {
     await _send(
       'POST',
@@ -311,6 +350,8 @@ class ApiService {
           ? ChatUser.fromJson(json['peer'])
           : null,
       cursor: json['cursor_time'],
+      groupTitle: json['group_title']?.toString(),
+      groupMemberCount: (json['group_member_count'] as num?)?.toInt(),
       changes: (json['changes'] as List? ?? [])
           .map((e) => ChatMessage.fromJson(e))
           .toList(),

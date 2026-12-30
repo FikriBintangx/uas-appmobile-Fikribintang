@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart' as photo;
 import 'package:path_provider/path_provider.dart';
 
 import 'chat_search.dart';
+import 'group_settings_screen.dart';
 import 'call_screen.dart';
 
 import 'dart:async';
@@ -49,6 +50,8 @@ class ChatRoomScreen extends StatefulWidget {
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   final _focus = FocusNode();
+  late String _roomTitle;
+  late int _roomMemberCount;
   final _recorder = AudioRecorder();
   final _uploads = <String, Uint8List>{};
   ChatMessage? _reply;
@@ -411,6 +414,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     super.initState();
     NotificationService.activeChatId = widget.chatId;
     _livePeer = widget.peer;
+    _roomTitle = widget.title;
+    _roomMemberCount = widget.memberCount;
     _scrollCtrl.addListener(_onScroll);
     _loadInitial();
 
@@ -477,6 +482,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         _syncedId = page.messages.lastOrNull?.id ?? 0;
         _cursor = page.cursor;
         _typing = page.typing;
+        _roomTitle = page.groupTitle ?? _roomTitle;
+        _roomMemberCount = page.groupMemberCount ?? _roomMemberCount;
         _livePeer = page.peer ?? _livePeer;
         _presenceAvailable = true;
         _messages
@@ -520,6 +527,15 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       );
       if (!mounted) return;
       bool changed = _typing != page.typing || page.changes.isNotEmpty;
+      if (page.groupTitle != null && page.groupTitle != _roomTitle) {
+        _roomTitle = page.groupTitle!;
+        changed = true;
+      }
+      if (page.groupMemberCount != null &&
+          page.groupMemberCount != _roomMemberCount) {
+        _roomMemberCount = page.groupMemberCount!;
+        changed = true;
+      }
       if (page.peer != null) {
         changed =
             changed ||
@@ -566,6 +582,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     } catch (e) {
       // Polling gagal → diam-diam, dicoba lagi 2 detik kemudian
       debugPrint('[CHAT] Polling error: $e');
+      if (mounted &&
+          widget.isGroup &&
+          e is ApiException &&
+          e.statusCode == 404) {
+        setState(() {
+          _error = 'Grup tidak tersedia atau Anda bukan lagi anggota.';
+          _messages.clear();
+          _reply = null;
+        });
+        return;
+      }
       if (mounted && (_typing || _presenceAvailable)) {
         setState(() {
           _typing = false;
@@ -708,47 +735,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     await _deliverMessage(msg);
   }
 
-  void _showMembers() {
-    final future = ApiService.getChatMembers(widget.chatId);
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: FutureBuilder<List<ChatUser>>(
-          future: future,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Center(child: Text('Gagal memuat anggota'));
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final members = snapshot.data!;
-            return ListView.builder(
-              itemCount: members.length + 1,
-              itemBuilder: (_, i) => i == 0
-                  ? Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        'Anggota grup · ${members.length}',
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    )
-                  : ListTile(
-                      leading: ChatAvatar(
-                        name: members[i - 1].displayName,
-                        photoUrl: members[i - 1].photoUrl,
-                      ),
-                      title: Text(members[i - 1].displayName),
-                    ),
-            );
-          },
-        ),
+  Future<void> _showMembers() async {
+    final result = await Navigator.push<GroupSettingsResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GroupSettingsScreen(chatId: widget.chatId),
       ),
     );
+    if (!mounted) return;
+    if (result?.disbanded == true) {
+      Navigator.pop(context);
+      return;
+    }
+    if (result?.details != null) {
+      setState(() {
+        _roomTitle = result!.details!.title;
+        _roomMemberCount = result.details!.members.length;
+      });
+    }
+    _fetchNew();
   }
 
   @override
@@ -757,7 +762,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     final statusText = _typing
         ? "sedang mengetik..."
         : widget.isGroup
-        ? '${widget.memberCount} anggota'
+        ? '$_roomMemberCount anggota'
         : !_presenceAvailable
         ? 'Status tidak tersedia'
         : _livePeer != null
@@ -783,7 +788,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             onPressed: () => CallScreen.present(
               Navigator.of(context),
               chatId: widget.chatId,
-              title: widget.title,
+              title: _roomTitle,
               video: false,
             ),
           ),
@@ -793,7 +798,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             onPressed: () => CallScreen.present(
               Navigator.of(context),
               chatId: widget.chatId,
-              title: widget.title,
+              title: _roomTitle,
               video: true,
             ),
           ),
@@ -819,7 +824,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 )
               else
                 ChatAvatar(
-                  name: widget.title,
+                  name: _roomTitle,
                   photoUrl: _livePeer?.photoUrl,
                   radius: 19,
                   showOnlineDot: _livePeer != null,
@@ -832,7 +837,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.title,
+                      _roomTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -881,7 +886,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 title: Text(
                   _reply!.isMine
                       ? 'Membalas diri sendiri'
-                      : 'Membalas ${_reply!.senderName ?? widget.title}',
+                      : 'Membalas ${_reply!.senderName ?? _roomTitle}',
                 ),
                 subtitle: Text(
                   _reply!.body,
@@ -902,7 +907,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 child: Text(
                   widget.isGroup
                       ? 'Seseorang sedang mengetik…'
-                      : '${widget.title} sedang mengetik…',
+                      : '$_roomTitle sedang mengetik…',
                   style: TextStyle(fontSize: 12, color: c.muted),
                 ),
               ),
@@ -987,7 +992,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             msg,
             msgIdx > 0 ? _messages[msgIdx - 1] : null,
           ),
-          authorName: msg.senderName ?? (msg.isMine ? 'Kamu' : widget.title),
+          authorName: msg.senderName ?? (msg.isMine ? 'Kamu' : _roomTitle),
           authorPhoto:
               msg.senderPhotoUrl ??
               (msg.isMine
@@ -1124,8 +1129,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       onSubmitted: (_) => _sendText(),
                       decoration: InputDecoration(
                         hintText: widget.isGroup
-                            ? 'Pesan ${widget.title}'
-                            : 'Pesan @${widget.title}',
+                            ? 'Pesan $_roomTitle'
+                            : 'Pesan @$_roomTitle',
                         filled: true,
                         fillColor: c.surfaceAlt,
                         contentPadding: const EdgeInsets.symmetric(

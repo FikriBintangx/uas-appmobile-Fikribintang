@@ -52,6 +52,16 @@ class CallTest(unittest.TestCase):
         for i in (2,3,4): self.invoke(i,api.leave_call,rid,method="POST")
         self.assertEqual(self.invoke(3,api.poll_call,rid)["state"],"ended")
 
+    def test_group_membership_change_closes_signaling(self):
+        room=self.invoke(1,api.start_call,9,data={"video":True},method="POST",status=201)
+        self.invoke(2,api.join_call,room["id"],method="POST")
+        api.close_group_calls(9,"membership_changed")
+        state=self.invoke(2,api.poll_call,room["id"])
+        self.assertEqual(state["state"],"ended")
+        self.assertFalse(state["peers"])
+        self.assertIsNone(self.invoke(3,api.incoming))
+        self.invoke(2,api.join_call,room["id"],method="POST",status=409)
+
     def test_private_decline_and_expiry(self):
         api.query_all.return_value=self.rows[:2]
         api.query_one.return_value={"type":"private","title":None}

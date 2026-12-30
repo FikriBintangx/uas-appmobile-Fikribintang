@@ -29,6 +29,14 @@ def _close(room, reason):
     room.update(state="ended", reason=reason, ended=now(), peers={}, signals=[])
 
 
+def close_group_calls(chat_id, reason):
+    """A membership change ends active group calls, so removed peers lose signaling."""
+    with _lock:
+        for room in _rooms.values():
+            if room["chat_id"] == chat_id and room["kind"] == "group" and room["state"] == "active":
+                _close(room, reason)
+
+
 def _prune():
     t = now()
     for key, room in list(_rooms.items()):
@@ -128,6 +136,15 @@ def start_call(chat_id):
         return error("Kontak tidak tersedia", 422)
     with _lock:
         _prune()
+        # Re-read group membership under signaling lock; a concurrent kick/disband
+        # commits before its close_group_calls acquires this same lock.
+        if chat["type"] == "group":
+            rows = query_all("SELECT u.id,COALESCE(u.name,u.email) AS name,u.photo_url FROM conversation_members cm "
+                             "JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=%s AND u.is_active=1",
+                             (chat_id,))
+            profiles = {r["id"]: r for r in rows}
+            if uid not in profiles or len(profiles)<2:
+                return error("Grup atau anggota tidak tersedia",404)
         for r in _rooms.values():
             if r["chat_id"]==chat_id and r["state"]=="active":
                 return ok(_info(r,uid)) if uid in r["members"] else error("Panggilan tidak ditemukan",404)
