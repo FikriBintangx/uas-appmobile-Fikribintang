@@ -8,7 +8,7 @@
 [![Firebase](https://img.shields.io/badge/Auth_%26_FCM-Firebase-F5AA33?style=flat-square&logo=firebase&logoColor=white)](https://firebase.google.com/)
 [![Python](https://img.shields.io/badge/API-Python%20Flask-252727?style=flat-square&logo=python&logoColor=white)](notification_api/)
 [![MySQL](https://img.shields.io/badge/Database-MySQL-315caf?style=flat-square&logo=mysql&logoColor=white)](notification_api/)
-[![CI](https://img.shields.io/badge/Source_CI-passed-238b57?style=flat-square)](https://github.com/FikriBintangx/latihanfirebase/actions/runs/52689829022)
+[![CI](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/actions/workflows/android.yml/badge.svg)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/actions)
 
 [Galeri](#galeri-aplikasi) · [Fitur](#fitur) · [Arsitektur](#arsitektur) · [Jalankan](#menjalankan-project) · [Pengujian](#pengujian)
 
@@ -16,11 +16,13 @@
 
 Aplikasi Android untuk komunikasi mahasiswa dan dosen, penerimaan notifikasi, serta pencatatan perjalanan. Dibangun sebagai proyek UAS dari Flutter, Firebase Authentication, Firebase Cloud Messaging, REST API Flask, MySQL, dan WebRTC.
 
-Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), versi **1.5.4+14**. Repository asal tetap terpisah.
+Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi versi **1.5.6+16**. Repository asal tetap terpisah.
+
+**[Unduh tugas.apk (v1.5.6)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/download/v1.5.6/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.6)
 
 ## Galeri aplikasi
 
-14 tangkapan layar asli dari iQOO 12 (Android I2220), diambil pada 30 Desember 2026. Nama serta teks percakapan yang dikonfirmasi pemilik sebagai data demo ditampilkan. Email, nomor HP, NIM akun, foto wajah, lokasi GPS, waktu perjalanan pribadi, dan thumbnail tangkapan layar dari aplikasi lain tetap disamarkan. Foto login berasal dari pengujian emulator sebelumnya; bukan tangkapan layar HP pada sesi ini.
+14 tangkapan layar asli dari iQOO 12 (Android I2220), diambil pada 30 Desember 2026 saat versi 1.5.4. Galeri ini belum memuat fitur baru versi 1.5.6. Nama serta teks percakapan yang dikonfirmasi pemilik sebagai data demo ditampilkan. Email, nomor HP, NIM akun, foto wajah, lokasi GPS, waktu perjalanan pribadi, dan thumbnail tangkapan layar dari aplikasi lain tetap disamarkan. Foto login berasal dari pengujian emulator sebelumnya; bukan tangkapan layar HP pada sesi ini.
 
 ### 01 / Dashboard & autentikasi
 
@@ -58,10 +60,11 @@ Peta interaktif menggunakan data © OpenStreetMap contributors. Tampilan peta ya
 | --- | --- |
 | Firebase Auth | Registrasi, login email/password dan Google, sesi pengguna, validasi form |
 | Notifikasi | Firebase Cloud Messaging, REST API, kotak masuk, status dibaca |
-| Chat | Pesan pribadi dan grup, reply, reaksi, edit, hapus, indikator mengetik, pencarian |
+| Chat | Pesan pribadi dan grup, reply, reaksi, edit, hapus, indikator mengetik, pencarian langsung saat mengetik |
+| Pengelolaan grup | Ubah nama, tambah/cabut admin, keluarkan anggota, dan bubarkan grup sesuai izin owner/admin; riwayat diarsipkan |
 | Media | Kamera, galeri, dokumen, rekam voice note, waveform dan playback |
 | Panggilan | Voice/video 1-on-1 dan grup melalui WebRTC, signaling backend |
-| GPS Tracker | Peta, posisi GPS, marker stickman, jarak, durasi, pace, riwayat rute lokal |
+| GPS Tracker | Peta, posisi GPS, marker stickman, jarak, durasi, pace, riwayat rute lokal, gradasi map transparan |
 | UI | Tema terang/gelap, profil, tampilan responsif |
 
 ## Arsitektur
@@ -87,14 +90,14 @@ flowchart LR
 
 1. Pasang Flutter SDK sesuai versi workflow, Android SDK dan JDK.
 2. Siapkan project Firebase untuk pengembangan sendiri; konfigurasi Auth Google/email dan Cloud Messaging. Gunakan konfigurasi client Firebase sesuai project milikmu, serta service account server yang disimpan lokal (jangan commit).
-3. Untuk backend, ikuti [panduan API](notification_api/README.md) dan isi `notification_api/.env` dari contoh yang disediakan. Jalankan migrasi pada database development milikmu.
+3. Untuk backend, ikuti [panduan API](notification_api/README.md) dan isi `notification_api/.env` dari contoh yang disediakan. Jalankan migrasi pada database development milikmu. Untuk versi 1.5.6, jalankan `schema_chat_group_admin.sql` sekali setelah `schema_chat_features.sql`; migrasi menambahkan peran admin dan penanda arsip grup tanpa menghapus pesan lama.
 
 ```bash
 flutter pub get
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5001
 ```
 
-Untuk HP fisik, ganti URL dengan alamat backend yang dapat dijangkau HP. Default snapshot publik menunjuk ke emulator lokal agar tidak menghubungi server asal tanpa sengaja. Aset foto contoh diganti avatar netral; file konfigurasi yang belum di-commit, kredensial server, data HP dan screenshot mentah tidak disalin.
+Untuk HP fisik, ganti URL dengan alamat backend yang dapat dijangkau HP. Default snapshot publik menunjuk ke emulator lokal agar tidak menghubungi server asal tanpa sengaja. APK rilis yang disediakan telah dibuild untuk backend pengujian UAS yang aktif saat pengujian; build mandiri memerlukan konfigurasi backend sendiri. Aset foto contoh diganti avatar netral; file konfigurasi yang belum di-commit, kredensial server, data HP dan screenshot mentah tidak disalin.
 
 Build APK:
 
@@ -109,11 +112,10 @@ flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:5001
 | Bukti | Status |
 | --- | --- |
 | CI source commit e0819c0 | [Passed](https://github.com/FikriBintangx/latihanfirebase/actions/runs/52689829022) |
-| Flutter analyze dan tests pada snapshot UAS | Bersih, 23 tes lulus |
-| Backend unit tests pada snapshot UAS | 6 lulus (tanpa database) |
-| Backend tests pada pengujian UAS sebelumnya | 8 lulus |
+| Flutter analyze dan tests pada versi 1.5.6 | Bersih, 31 tes lulus |
+| Backend tests versi 1.5.6 | 9 lulus, termasuk MySQL disposable dan kontrol akses grup |
 | Maestro login pada pengujian sebelumnya | Validasi email dan form kosong lulus |
-| Perangkat fisik | iQOO 12 I2220, versi 1.5.4; 14 screenshot menu aktual |
+| Perangkat fisik | iQOO 12 I2220, versi 1.5.6 terpasang; 14 screenshot menu versi 1.5.4 |
 
 Screenshot membuktikan navigasi dan tampilan menu, bukan pengukuran ulang semua fitur. Panggilan nyata, perjalanan GPS baru, dan notifikasi ke tujuh akun pengguna nyata perlu didemonstrasikan terpisah.
 

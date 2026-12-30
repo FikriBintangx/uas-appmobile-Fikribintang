@@ -52,3 +52,8 @@ Untuk tes integrasi, siapkan MySQL lokal sementara dengan ketiga skema di atas. 
 ### Voice note dan menu pesan (v1.4.2)
 - Gelombang suara saat merekam berasal dari amplitudo dBFS mikrofon. Saat pesan diputar, waveform diekstrak dari file M4A di perangkat; progress dan durasi mengikuti pemutar, tap/geser gelombang untuk seek. Tidak ada waveform sintetis atau upload metadata tambahan.
 - Tekan lama pesan untuk preview, reaksi, balas, salin teks, simpan audio melalui pemilih lokasi perangkat, dan edit/hapus pesan milik sendiri. Tidak ada migrasi database.
+
+
+### Migrasi 1.5.6 (pengelolaan grup)
+
+Jalankan `schema_chat_group_admin.sql` sekali setelah `schema_chat_features.sql`. Migrasi ini hanya menambah dua kolom. Owner dapat mengangkat/mencabut admin dan membubarkan grup; admin dapat mengganti nama dan mengeluarkan anggota biasa. Bubarkan grup mengarsipkan percakapan serta mencabut akses anggotanya, tanpa menghapus baris pesan.
