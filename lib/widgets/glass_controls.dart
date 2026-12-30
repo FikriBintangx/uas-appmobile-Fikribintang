@@ -193,7 +193,7 @@ class AppGlassAction extends StatelessWidget {
     // White-on-solid CTA text needs a contrasting ink on a clear surface.
     final foreground = !enabled
         ? scheme.onSurface.withValues(alpha: .38)
-        : primary &&
+        : (primary || explicitTint != null) &&
               (requestedForeground == Colors.white ||
                   requestedForeground == scheme.onPrimary)
         ? _legibleGlassInk(accent, scheme.surface, scheme.onSurface)
@@ -246,7 +246,11 @@ class AppGlassAction extends StatelessWidget {
         refractiveIndex: 1.30,
         chromaticAberration: .015,
       ),
-      shape: const LiquidRoundedSuperellipse(borderRadius: 999),
+      shape: iconOnly
+          ? const LiquidOval()
+          : const LiquidRoundedRectangle(borderRadius: 9999),
+      width: iconOnly ? iconExtent : null,
+      height: iconOnly ? iconExtent : null,
       interactionScale: reducedMotion ? 1.0 : (iconOnly ? 1.22 : 1.13),
       stretch: reducedMotion ? 0 : (iconOnly ? .65 : .56),
       resistance: .018,
@@ -318,11 +322,12 @@ class AppGlassTextField extends StatelessWidget {
     this.onSubmitted,
     this.style,
     this.textCapitalization = TextCapitalization.none,
+    this.clearSurface = false,
   });
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final InputDecoration decoration;
-  final bool obscureText, autofocus;
+  final bool obscureText, autofocus, clearSurface;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final int? maxLines, minLines, maxLength;
@@ -338,8 +343,12 @@ class AppGlassTextField extends StatelessWidget {
       useOwnLayer: true,
       quality: GlassQuality.standard,
       surfaceStyle: GlassSurfaceStyle.glass,
-      shape: const LiquidRoundedSuperellipse(borderRadius: 24),
-      settings: _fieldSettings(dark),
+      shape: clearSurface
+          ? const LiquidRoundedRectangle(borderRadius: 9999)
+          : const LiquidRoundedSuperellipse(borderRadius: 24),
+      settings: clearSurface
+          ? LiquidGlassSettings.ios27Clear.copyWith(blur: 8, thickness: 34)
+          : _fieldSettings(dark),
       controller: controller,
       focusNode: focusNode,
       placeholder: decoration.hintText ?? decoration.labelText,

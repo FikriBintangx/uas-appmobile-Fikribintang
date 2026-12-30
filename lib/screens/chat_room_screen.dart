@@ -1,4 +1,5 @@
 import 'package:login_firebase/widgets/glass_controls.dart';
+import 'package:login_firebase/widgets/chat_glass_overlay.dart';
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -65,6 +66,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   StreamSubscription<Amplitude>? _recordAmplitude;
   final Stopwatch _recordWatch = Stopwatch();
   final List<double> _recordSamples = [];
+  final _recordFrame = ValueNotifier<int>(0);
   String? _cursor;
   DateTime? _lastTyping;
 
@@ -351,14 +353,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             .onAmplitudeChanged(const Duration(milliseconds: 100))
             .listen((amplitude) {
               if (!mounted || !_recording || _paused) return;
-              setState(() {
-                _recordSamples.add(voiceDbLevel(amplitude.current));
-                if (_recordSamples.length > 100) _recordSamples.removeAt(0);
-              });
+              _recordSamples.add(voiceDbLevel(amplitude.current));
+              if (_recordSamples.length > 100) _recordSamples.removeAt(0);
+              _recordFrame.value++;
             }, onError: (_) {});
         _recordClock?.cancel();
-        _recordClock = Timer.periodic(const Duration(milliseconds: 250), (_) {
-          if (mounted && _recording) setState(() {});
+        _recordClock = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted && _recording) _recordFrame.value++;
         });
         _recordLimit = Timer(const Duration(minutes: 5), () async {
           if (!mounted || !_recording) return;
@@ -454,6 +455,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     _recordClock?.cancel();
     _recordAmplitude?.cancel();
     _recordWatch.stop();
+    _recordFrame.dispose();
     _recorder.dispose();
     _scrollCtrl.dispose();
     _textCtrl.dispose();
@@ -777,9 +779,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         : null;
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: c.surface,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         toolbarHeight: 62,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -872,57 +876,60 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Expanded(child: _buildBody()),
-          if (_reply != null)
-            Container(
-              margin: const EdgeInsets.fromLTRB(12, 5, 12, 0),
-              decoration: BoxDecoration(
-                color: c.surfaceAlt,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12),
+      body: ChatGlassOverlay(
+        messages: _buildBody,
+        composer: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_reply != null)
+              Container(
+                margin: const EdgeInsets.fromLTRB(12, 5, 12, 0),
+                decoration: BoxDecoration(
+                  color: c.surfaceAlt,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(Icons.reply, color: c.accent),
+                  title: Text(
+                    _reply!.isMine
+                        ? 'Membalas diri sendiri'
+                        : 'Membalas ${_reply!.senderName ?? _roomTitle}',
+                  ),
+                  subtitle: Text(
+                    _reply!.body,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: AppGlassAction.icon(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(() => _reply = null),
+                  ),
                 ),
               ),
-              child: ListTile(
-                dense: true,
-                leading: Icon(Icons.reply, color: c.accent),
-                title: Text(
-                  _reply!.isMine
-                      ? 'Membalas diri sendiri'
-                      : 'Membalas ${_reply!.senderName ?? _roomTitle}',
-                ),
-                subtitle: Text(
-                  _reply!.body,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: AppGlassAction.icon(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => setState(() => _reply = null),
+            if (_typing && !_loading && _error == null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 3, 16, 3),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    widget.isGroup
+                        ? 'Seseorang sedang mengetik…'
+                        : '$_roomTitle sedang mengetik…',
+                    style: TextStyle(fontSize: 12, color: c.muted),
+                  ),
                 ),
               ),
-            ),
-          if (_typing && !_loading && _error == null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 3, 16, 3),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  widget.isGroup
-                      ? 'Seseorang sedang mengetik…'
-                      : '$_roomTitle sedang mengetik…',
-                  style: TextStyle(fontSize: 12, color: c.muted),
-                ),
-              ),
-            ),
-          if (!_loading && _error == null) _buildInputBar(),
-        ],
+            if (!_loading && _error == null) _buildInputBar(),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(double bottomInset) {
     final c = context.dc;
     if (_loading) {
       return Center(
@@ -966,7 +973,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     return ListView.builder(
       controller: _scrollCtrl,
       reverse: true,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: EdgeInsets.only(top: 12, bottom: 12 + bottomInset),
       itemCount: _messages.length + (_loadingOlder ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == _messages.length) {
@@ -1048,9 +1055,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     final c = context.dc;
     return SafeArea(
       top: false,
-      child: Container(
+      child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-        color: c.surface,
         child: _recording
             ? Row(
                 children: [
@@ -1060,49 +1066,54 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     tooltip: 'Batalkan',
                   ),
                   Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.surfaceAlt,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                    child: GlassPanel(
+                      radius: 24,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _recordFrame,
+                          builder: (_, _, _) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.fiber_manual_record,
-                                size: 11,
-                                color: c.danger,
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.fiber_manual_record,
+                                    size: 11,
+                                    color: c.danger,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    _paused ? 'Batas 5 menit' : 'Merekam',
+                                    style: TextStyle(
+                                      color: c.muted,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    voiceDuration(_recordWatch.elapsed),
+                                    style: TextStyle(
+                                      color: c.ink,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 5),
-                              Text(
-                                _paused ? 'Batas 5 menit' : 'Merekam',
-                                style: TextStyle(color: c.muted, fontSize: 11),
-                              ),
-                              const Spacer(),
-                              Text(
-                                voiceDuration(_recordWatch.elapsed),
-                                style: TextStyle(
-                                  color: c.ink,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              VoiceWaveform(
+                                samples: List.of(_recordSamples),
+                                live: true,
+                                activeColor: c.danger,
+                                idleColor: c.muted.withValues(alpha: .3),
                               ),
                             ],
                           ),
-                          VoiceWaveform(
-                            samples: List.of(_recordSamples),
-                            live: true,
-                            activeColor: c.danger,
-                            idleColor: c.muted.withValues(alpha: .3),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -1124,6 +1135,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: AppGlassTextField(
+                      clearSurface: true,
                       focusNode: _focus,
                       onChanged: _typingChanged,
                       controller: _textCtrl,

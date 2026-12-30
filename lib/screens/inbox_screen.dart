@@ -1,4 +1,5 @@
 import 'package:login_firebase/widgets/glass_controls.dart';
+import 'package:login_firebase/widgets/app_glass_segmented.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:login_firebase/api/api_service.dart';
@@ -101,31 +102,17 @@ class _InboxScreenState extends State<InboxScreen> {
       ),
       body: Column(
         children: [
-          // Segmented filter ala tab Discord
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: c.surfaceAlt,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(
-                children: [
-                  _segment('Semua', !_unreadOnly, () {
-                    if (_unreadOnly) {
-                      _unreadOnly = false;
-                      _reload();
-                    }
-                  }),
-                  _segment('Belum dibaca', _unreadOnly, () {
-                    if (!_unreadOnly) {
-                      _unreadOnly = true;
-                      _reload();
-                    }
-                  }),
-                ],
-              ),
+            child: AppGlassSegmented(
+              labels: const ['Semua', 'Belum dibaca'],
+              selectedIndex: _unreadOnly ? 1 : 0,
+              onSelected: (index) {
+                final unread = index == 1;
+                if (unread == _unreadOnly) return;
+                _unreadOnly = unread;
+                _reload().catchError((Object _) {});
+              },
             ),
           ),
           Expanded(
@@ -300,41 +287,6 @@ class _InboxScreenState extends State<InboxScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _segment(String label, bool active, VoidCallback onTap) {
-    final c = context.dc;
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(
-            color: active ? c.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: active && !context.isDark
-                ? const [
-                    BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 6,
-                      offset: Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: active ? c.ink : c.muted,
             ),
           ),
         ),
