@@ -7,7 +7,17 @@ import 'package:login_firebase/theme/app_theme.dart';
 
 /// Kotak Masuk → GET /api/me/notifications
 class InboxScreen extends StatefulWidget {
-  const InboxScreen({super.key});
+  const InboxScreen({
+    super.key,
+    this.onBack,
+    this.active = true,
+    this.bottomClearance = 0,
+    this.onUnreadChanged,
+  });
+  final VoidCallback? onBack;
+  final bool active;
+  final double bottomClearance;
+  final ValueChanged<int>? onUnreadChanged;
 
   @override
   State<InboxScreen> createState() => _InboxScreenState();
@@ -23,12 +33,22 @@ class _InboxScreenState extends State<InboxScreen> {
     _future = ApiService.getNotifications();
   }
 
+  @override
+  void didUpdateWidget(covariant InboxScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) {
+      _reload().catchError((Object _) {});
+    }
+  }
+
   Future<void> _reload() async {
+    if (!mounted) return;
     final future = ApiService.getNotifications(unreadOnly: _unreadOnly);
     setState(() {
       _future = future;
     });
-    await future;
+    final result = await future;
+    if (mounted) widget.onUnreadChanged?.call(result.unreadCount);
   }
 
   Future<void> _markAllRead() async {
@@ -37,9 +57,8 @@ class _InboxScreenState extends State<InboxScreen> {
       await _reload();
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -66,6 +85,9 @@ class _InboxScreenState extends State<InboxScreen> {
     final c = context.dc;
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onBack == null
+            ? null
+            : BackButton(onPressed: widget.onBack),
         title: const Text('Kotak Masuk'),
         actions: [
           IconButton(
@@ -111,8 +133,10 @@ class _InboxScreenState extends State<InboxScreen> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(
-                    child:
-                        CupertinoActivityIndicator(radius: 13, color: c.faint),
+                    child: CupertinoActivityIndicator(
+                      radius: 13,
+                      color: c.faint,
+                    ),
                   );
                 }
                 if (snapshot.hasError) {
@@ -128,6 +152,9 @@ class _InboxScreenState extends State<InboxScreen> {
                   onRefresh: _reload,
                   child: items.isEmpty
                       ? ListView(
+                          padding: EdgeInsets.only(
+                            bottom: widget.bottomClearance,
+                          ),
                           children: [
                             const SizedBox(height: 110),
                             Center(
@@ -138,8 +165,11 @@ class _InboxScreenState extends State<InboxScreen> {
                                   color: c.surfaceAlt,
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(Icons.notifications_off_rounded,
-                                    size: 40, color: c.faint),
+                                child: Icon(
+                                  Icons.notifications_off_rounded,
+                                  size: 40,
+                                  color: c.faint,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -163,7 +193,12 @@ class _InboxScreenState extends State<InboxScreen> {
                           ],
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 28),
+                          padding: EdgeInsets.fromLTRB(
+                            8,
+                            0,
+                            8,
+                            28 + widget.bottomClearance,
+                          ),
                           itemCount: items.length,
                           itemBuilder: (context, i) => _tile(items[i]),
                         ),
@@ -233,8 +268,9 @@ class _InboxScreenState extends State<InboxScreen> {
                               n.title,
                               style: TextStyle(
                                 fontSize: 15,
-                                fontWeight:
-                                    unread ? FontWeight.w700 : FontWeight.w500,
+                                fontWeight: unread
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                                 color: unread ? c.ink : c.muted,
                               ),
                               maxLines: 1,
@@ -323,9 +359,11 @@ class _ErrorView extends StatelessWidget {
           children: [
             Icon(Icons.cloud_off_rounded, size: 48, color: c.faint),
             const SizedBox(height: 12),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: c.muted)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: c.muted),
+            ),
             const SizedBox(height: 14),
             FilledButton(onPressed: onRetry, child: const Text('Coba lagi')),
           ],

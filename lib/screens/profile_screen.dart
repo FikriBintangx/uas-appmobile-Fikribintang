@@ -1,3 +1,4 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:login_firebase/api/api_service.dart';
@@ -19,8 +20,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final _name = TextEditingController(text: widget.profile.name);
   late final _nim = TextEditingController(text: widget.profile.nim);
   late final _prodi = TextEditingController(text: widget.profile.prodi);
-  late final _angkatan =
-      TextEditingController(text: widget.profile.angkatan?.toString());
+  late final _angkatan = TextEditingController(
+    text: widget.profile.angkatan?.toString(),
+  );
   late final _phone = TextEditingController(text: widget.profile.phone);
 
   bool _saving = false;
@@ -44,9 +46,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil berhasil disimpan')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profil berhasil disimpan')));
       Navigator.pop(context, updated);
     } on ApiException catch (e) {
       setState(() {
@@ -118,8 +120,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.error_outline_rounded,
-                        color: c.danger, size: 20),
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: c.danger,
+                      size: 20,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -133,58 +138,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
             const SizedBox(height: 20),
             const SectionLabel('Data Mahasiswa'),
-            TextFormField(
-              controller: _name,
-              style: TextStyle(color: c.ink),
-              decoration: _inputDeco(
-                'Nama lengkap',
-                Icons.person_rounded,
-                errorText: _serverErrors['name'],
-              ),
-              validator: _required,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _nim,
-              style: TextStyle(color: c.ink),
-              decoration: _inputDeco(
-                'NIM',
-                Icons.badge_rounded,
-                errorText: _serverErrors['nim'],
-              ),
-              validator: _required,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _prodi,
-              style: TextStyle(color: c.ink),
-              decoration: _inputDeco(
-                'Program Studi',
-                Icons.school_rounded,
-                errorText: _serverErrors['prodi'],
-              ),
-              validator: _required,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _angkatan,
-              keyboardType: TextInputType.number,
-              style: TextStyle(color: c.ink),
-              decoration: _inputDeco(
-                'Angkatan (contoh: 2024)',
-                Icons.calendar_month_rounded,
-                errorText: _serverErrors['angkatan'],
+            GlassFieldSurface(
+              child: TextFormField(
+                controller: _name,
+                style: TextStyle(color: c.ink),
+                decoration: _inputDeco(
+                  'Nama lengkap',
+                  Icons.person_rounded,
+                  errorText: _serverErrors['name'],
+                ),
+                validator: _required,
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              style: TextStyle(color: c.ink),
-              decoration: _inputDeco(
-                'No. HP',
-                Icons.phone_rounded,
-                errorText: _serverErrors['phone'],
+            GlassFieldSurface(
+              child: TextFormField(
+                controller: _nim,
+                style: TextStyle(color: c.ink),
+                decoration: _inputDeco(
+                  'NIM',
+                  Icons.badge_rounded,
+                  errorText: _serverErrors['nim'],
+                ),
+                validator: _required,
+              ),
+            ),
+            const SizedBox(height: 12),
+            GlassFieldSurface(
+              child: TextFormField(
+                controller: _prodi,
+                style: TextStyle(color: c.ink),
+                decoration: _inputDeco(
+                  'Program Studi',
+                  Icons.school_rounded,
+                  errorText: _serverErrors['prodi'],
+                ),
+                validator: _required,
+              ),
+            ),
+            const SizedBox(height: 12),
+            GlassFieldSurface(
+              child: TextFormField(
+                controller: _angkatan,
+                keyboardType: TextInputType.number,
+                style: TextStyle(color: c.ink),
+                decoration: _inputDeco(
+                  'Angkatan (contoh: 2024)',
+                  Icons.calendar_month_rounded,
+                  errorText: _serverErrors['angkatan'],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            GlassFieldSurface(
+              child: TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                style: TextStyle(color: c.ink),
+                decoration: _inputDeco(
+                  'No. HP',
+                  Icons.phone_rounded,
+                  errorText: _serverErrors['phone'],
+                ),
               ),
             ),
             const SizedBox(height: 24),

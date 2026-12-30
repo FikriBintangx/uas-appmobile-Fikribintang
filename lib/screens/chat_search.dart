@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -135,21 +137,23 @@ class _ChatSearchState extends State<ChatSearch> {
     final c = context.dc;
     return Scaffold(
       appBar: AppBar(
-        title: TextField(
-          controller: input,
-          autofocus: true,
-          textInputAction: TextInputAction.search,
-          onChanged: _changed,
-          onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            hintText: 'Cari pesan atau nama file',
-            suffixIcon: input.text.isNotEmpty
-                ? IconButton(
-                    tooltip: 'Hapus pencarian',
-                    onPressed: _clear,
-                    icon: const Icon(Icons.close_rounded),
-                  )
-                : null,
+        title: GlassFieldSurface(
+          child: TextField(
+            controller: input,
+            autofocus: true,
+            textInputAction: TextInputAction.search,
+            onChanged: _changed,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              hintText: 'Cari pesan atau nama file',
+              suffixIcon: input.text.isNotEmpty
+                  ? IconButton(
+                      tooltip: 'Hapus pencarian',
+                      onPressed: _clear,
+                      icon: const Icon(Icons.close_rounded),
+                    )
+                  : null,
+            ),
           ),
         ),
         actions: [

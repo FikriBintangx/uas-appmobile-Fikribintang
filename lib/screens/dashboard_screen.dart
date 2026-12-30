@@ -16,6 +16,7 @@ import 'package:login_firebase/screens/inbox_screen.dart';
 import 'package:login_firebase/screens/profile_screen.dart';
 import 'package:login_firebase/theme/app_theme.dart';
 import 'package:login_firebase/widgets/dashboard_glass_dock.dart';
+import 'package:login_firebase/widgets/persistent_slide_pages.dart';
 
 /// Dashboard setelah login (pengganti UserInfoScreen di materi 7).
 class DashboardScreen extends StatefulWidget {
@@ -32,6 +33,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _unread = 0;
   int _unreadChats = 0;
   StreamSubscription? _messageSub;
+  int _page = 0;
+  bool _tracking = false;
 
   @override
   void initState() {
@@ -95,13 +98,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _openChat() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ChatListScreen()),
-    );
-    _loadUnreadChats();
+  Future<void> _go(int page) async {
+    if (!mounted || page == _page) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _page = page);
+    unawaited(_loadUnread());
+    unawaited(_loadUnreadChats());
   }
+
+  void _goHome() => unawaited(_go(0));
 
   void _retry() {
     setState(() {
@@ -135,16 +140,83 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _openInbox() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const InboxScreen()),
-    );
-    _loadUnread();
-  }
-
   @override
   Widget build(BuildContext context) {
+    final selected = switch (_page) {
+      1 => 0,
+      3 => 2,
+      _ => 1,
+    };
+    return PopScope(
+      canPop: _page == 0 && !_tracking,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_page != 0) {
+          _goHome();
+        } else if (_tracking) {
+          unawaited(_go(2));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Hentikan rekaman sebelum keluar.')),
+          );
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            PersistentSlidePages(
+              index: _page,
+              pages: [
+                _dashboardPage(context),
+                ChatListScreen(
+                  onBack: _goHome,
+                  active: _page == 1,
+                  bottomClearance: DashboardGlassDock.scrollClearance,
+                ),
+                TrackerScreen(
+                  uid: widget.user.uid,
+                  onBack: _goHome,
+                  bottomClearance: DashboardGlassDock.scrollClearance,
+                  onRecordingChanged: (active) {
+                    if (mounted) setState(() => _tracking = active);
+                  },
+                ),
+                InboxScreen(
+                  onBack: _goHome,
+                  active: _page == 3,
+                  bottomClearance: DashboardGlassDock.scrollClearance,
+                  onUnreadChanged: (count) {
+                    if (mounted) setState(() => _unread = count);
+                  },
+                ),
+              ],
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                child: Center(
+                  child: DashboardGlassDock(
+                    selectedIndex: selected,
+                    unreadChats: _unreadChats,
+                    unreadInbox: _unread,
+                    onChat: () => _go(1),
+                    onTracker: () => _go(2),
+                    onInbox: () => _go(3),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dashboardPage(BuildContext context) {
     final c = context.dc;
     return Scaffold(
       appBar: AppBar(
@@ -159,105 +231,73 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: FutureBuilder<UserProfile>(
-              future: _profileFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(
-                    child: CupertinoActivityIndicator(
-                      radius: 13,
-                      color: c.faint,
-                    ),
-                  );
-                }
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: DCard(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 56,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: c.dangerSoft,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.cloud_off_rounded,
-                                size: 28,
-                                color: c.danger,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Gagal terhubung ke server',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: c.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              snapshot.error.toString(),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 13, color: c.muted),
-                            ),
-                            const SizedBox(height: 18),
-                            FilledButton.icon(
-                              onPressed: _retry,
-                              icon: const Icon(Icons.refresh_rounded, size: 18),
-                              label: const Text('Coba lagi'),
-                            ),
-                          ],
+      body: FutureBuilder<UserProfile>(
+        future: _profileFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(
+              child: CupertinoActivityIndicator(radius: 13, color: c.faint),
+            );
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: DCard(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: c.dangerSoft,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.cloud_off_rounded,
+                          size: 28,
+                          color: c.danger,
                         ),
                       ),
-                    ),
-                  );
-                }
-                return RefreshIndicator(
-                  color: c.accent,
-                  backgroundColor: c.surface,
-                  onRefresh: () async {
-                    _retry();
-                    await _profileFuture;
-                  },
-                  child: _buildProfile(snapshot.data!),
-                );
-              },
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              minimum: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-              child: Center(
-                child: DashboardGlassDock(
-                  unreadChats: _unreadChats,
-                  unreadInbox: _unread,
-                  onChat: _openChat,
-                  onInbox: _openInbox,
-                  onTracker: () async => await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => TrackerScreen(uid: widget.user.uid),
-                    ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Gagal terhubung ke server',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: c.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        snapshot.error.toString(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: c.muted),
+                      ),
+                      const SizedBox(height: 18),
+                      FilledButton.icon(
+                        onPressed: _retry,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text('Coba lagi'),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-          ),
-        ],
+            );
+          }
+          return RefreshIndicator(
+            color: c.accent,
+            backgroundColor: c.surface,
+            onRefresh: () async {
+              _retry();
+              await _profileFuture;
+            },
+            child: _buildProfile(snapshot.data!),
+          );
+        },
       ),
     );
   }

@@ -17,7 +17,16 @@ import '../theme/app_theme.dart';
 
 class TrackerScreen extends StatefulWidget {
   final String uid;
-  const TrackerScreen({super.key, required this.uid});
+  const TrackerScreen({
+    super.key,
+    required this.uid,
+    this.onBack,
+    this.bottomClearance = 0,
+    this.onRecordingChanged,
+  });
+  final VoidCallback? onBack;
+  final double bottomClearance;
+  final ValueChanged<bool>? onRecordingChanged;
   @override
   State<TrackerScreen> createState() => _TrackerScreenState();
 }
@@ -139,6 +148,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         onError: (Object e) => stop('GPS terputus. Periksa izin lokasi.'),
         onDone: () => stop('Layanan lokasi berhenti.'),
       );
+      widget.onRecordingChanged?.call(true);
     } catch (_) {
       warning = 'Tidak bisa memulai GPS. Periksa izin lokasi.';
     } finally {
@@ -154,6 +164,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
       busy = true;
       warning = reason;
     });
+    widget.onRecordingChanged?.call(false);
     try {
       await sub.cancel();
       await writes;
@@ -667,9 +678,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
       ],
     );
     return PopScope(
-      canPop: !active && !busy,
+      canPop: widget.onBack != null || (!active && !busy),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && active) {
+        if (widget.onBack == null && !didPop && active) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Hentikan rekaman sebelum kembali.')),
           );
@@ -688,7 +699,11 @@ class _TrackerScreenState extends State<TrackerScreen> {
             builder: (context, bounds) {
               final insets = MediaQuery.paddingOf(context);
               final compact = bounds.maxHeight < 490;
-              final maxHeight = bounds.maxHeight - insets.vertical - 78;
+              final maxHeight =
+                  bounds.maxHeight -
+                  insets.vertical -
+                  78 -
+                  widget.bottomClearance;
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -702,7 +717,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                         roundButton(
                           'Kembali',
                           Icons.arrow_back_rounded,
-                          () => Navigator.maybePop(context),
+                          widget.onBack ?? () => Navigator.maybePop(context),
                         ),
                         const Spacer(),
                         if (!active)
@@ -722,41 +737,51 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       alignment: Alignment.bottomCenter,
                       children: [
                         Positioned.fill(
-                          child: IgnorePointer(child: _MapShade(panelShade)),
+                          child: IgnorePointer(
+                            child: _MapShade(
+                              panelShade,
+                              bottomExtension: widget.bottomClearance,
+                            ),
+                          ),
                         ),
-                        SafeArea(
-                          top: false,
-                          minimum: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(height: compact ? 0 : 34),
-                              controls(points),
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxHeight: (maxHeight - (compact ? 48 : 82))
-                                      .clamp(80.0, 440.0),
-                                  maxWidth: 520,
-                                ),
-                                child: SingleChildScrollView(
-                                  child: DefaultTextStyle.merge(
-                                    style: TextStyle(
-                                      color: panelInk,
-                                      shadows: [
-                                        Shadow(
-                                          color: panelShade.withValues(
-                                            alpha: .7,
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: widget.bottomClearance,
+                          ),
+                          child: SafeArea(
+                            top: false,
+                            minimum: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(height: compact ? 0 : 34),
+                                controls(points),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxHeight: (maxHeight - (compact ? 48 : 82))
+                                        .clamp(80.0, 440.0),
+                                    maxWidth: 520,
+                                  ),
+                                  child: SingleChildScrollView(
+                                    child: DefaultTextStyle.merge(
+                                      style: TextStyle(
+                                        color: panelInk,
+                                        shadows: [
+                                          Shadow(
+                                            color: panelShade.withValues(
+                                              alpha: .7,
+                                            ),
+                                            blurRadius: 7,
+                                            offset: const Offset(0, 1),
                                           ),
-                                          blurRadius: 7,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
+                                      child: panel,
                                     ),
-                                    child: panel,
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -774,44 +799,58 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
 class _MapShade extends StatelessWidget {
   final Color color;
-  const _MapShade(this.color);
+  final double bottomExtension;
+  const _MapShade(this.color, {this.bottomExtension = 0});
+
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      // Nested filters gradually soften the map behind the readouts.
-      for (final (start, blur) in const [
-        (0.10, 1.0),
-        (.18, 2.0),
-        (.26, 4.0),
-        (.34, 7.0),
-      ])
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: FractionallySizedBox(
-            heightFactor: 1 - start,
-            widthFactor: 1,
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                child: const SizedBox.expand(),
+  Widget build(BuildContext context) => LayoutBuilder(
+    key: const ValueKey('tracker-map-shade'),
+    builder: (context, bounds) {
+      final h = bounds.maxHeight;
+      final contentFraction = h > 0
+          ? ((h - bottomExtension) / h).clamp(0.01, 1.0)
+          : 1.0;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          // Nested filters gradually soften the map behind the readouts.
+          for (final (start, blur) in const [
+            (0.10, 1.0),
+            (.18, 2.0),
+            (.26, 4.0),
+            (.34, 7.0),
+          ])
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(
+                heightFactor: 1 - start * contentFraction,
+                widthFactor: 1,
+                child: ClipRect(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  for (final alpha in const [0.0, .20, .52, .78])
+                    color.withValues(alpha: alpha),
+                ],
+                stops: [
+                  for (final stop in const [0, .14, .29, 1])
+                    stop * contentFraction,
+                ],
               ),
             ),
           ),
-        ),
-      DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              for (final alpha in const [0.0, .20, .52, .78])
-                color.withValues(alpha: alpha),
-            ],
-            stops: const [0, .14, .29, 1],
-          ),
-        ),
-      ),
-    ],
+        ],
+      );
+    },
   );
 }

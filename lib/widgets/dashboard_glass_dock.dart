@@ -15,6 +15,7 @@ class DashboardGlassDock extends StatefulWidget {
     required this.onChat,
     required this.onTracker,
     required this.onInbox,
+    this.selectedIndex = 1,
     this.unreadChats = 0,
     this.unreadInbox = 0,
     this.quality,
@@ -23,6 +24,7 @@ class DashboardGlassDock extends StatefulWidget {
   final Future<void> Function() onChat;
   final Future<void> Function() onTracker;
   final Future<void> Function() onInbox;
+  final int selectedIndex;
   final int unreadChats;
   final int unreadInbox;
   final GlassQuality? quality;
@@ -35,7 +37,16 @@ class DashboardGlassDock extends StatefulWidget {
 }
 
 class _DashboardGlassDockState extends State<DashboardGlassDock> {
-  int _selected = 1;
+  late int _selected = widget.selectedIndex;
+
+  @override
+  void didUpdateWidget(covariant DashboardGlassDock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex && _pointer == null) {
+      _selected = widget.selectedIndex;
+    }
+  }
+
   int? _pointer;
   int? _pending;
   bool _navigating = false;
@@ -79,7 +90,7 @@ class _DashboardGlassDockState extends State<DashboardGlassDock> {
       if (!mounted || _pointer != event.pointer) return;
       _pointer = null;
       _pending = null;
-      setState(() => _selected = 1);
+      setState(() => _selected = widget.selectedIndex);
     });
   }
 
@@ -91,7 +102,7 @@ class _DashboardGlassDockState extends State<DashboardGlassDock> {
       await [widget.onChat, widget.onTracker, widget.onInbox][index]();
     } finally {
       _navigating = false;
-      if (mounted) setState(() => _selected = 1);
+      if (mounted) setState(() => _selected = widget.selectedIndex);
     }
   }
 

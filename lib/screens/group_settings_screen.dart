@@ -1,3 +1,4 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../api/api_service.dart';
@@ -81,12 +82,14 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Ubah nama grup'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          maxLength: 100,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Nama grup'),
+        content: GlassFieldSurface(
+          child: TextField(
+            controller: ctrl,
+            autofocus: true,
+            maxLength: 100,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(hintText: 'Nama grup'),
+          ),
         ),
         actions: [
           TextButton(

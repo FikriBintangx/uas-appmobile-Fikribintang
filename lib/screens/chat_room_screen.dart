@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -161,12 +163,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Edit pesan'),
-          content: TextFormField(
-            initialValue: m.body,
-            autofocus: true,
-            maxLines: 4,
-            maxLength: 2000,
-            onChanged: (v) => value = v,
+          content: GlassFieldSurface(
+            child: TextFormField(
+              initialValue: m.body,
+              autofocus: true,
+              maxLines: 4,
+              maxLength: 2000,
+              onChanged: (v) => value = v,
+            ),
           ),
           actions: [
             TextButton(
@@ -1119,35 +1123,37 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: TextField(
-                      focusNode: _focus,
-                      onChanged: _typingChanged,
-                      controller: _textCtrl,
-                      textCapitalization: TextCapitalization.sentences,
-                      minLines: 1,
-                      maxLines: 4,
-                      onSubmitted: (_) => _sendText(),
-                      decoration: InputDecoration(
-                        hintText: widget.isGroup
-                            ? 'Pesan $_roomTitle'
-                            : 'Pesan @$_roomTitle',
-                        filled: true,
-                        fillColor: c.surfaceAlt,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          borderSide: BorderSide.none,
+                    child: GlassFieldSurface(
+                      child: TextField(
+                        focusNode: _focus,
+                        onChanged: _typingChanged,
+                        controller: _textCtrl,
+                        textCapitalization: TextCapitalization.sentences,
+                        minLines: 1,
+                        maxLines: 4,
+                        onSubmitted: (_) => _sendText(),
+                        decoration: InputDecoration(
+                          hintText: widget.isGroup
+                              ? 'Pesan $_roomTitle'
+                              : 'Pesan @$_roomTitle',
+                          filled: true,
+                          fillColor: c.surfaceAlt.withValues(alpha: .44),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            borderSide: BorderSide.none,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            borderSide: BorderSide.none,
+                          ),
                         ),
                       ),
                     ),

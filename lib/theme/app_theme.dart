@@ -1,3 +1,4 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -108,8 +109,9 @@ class ThemeController {
   ThemeController._();
 
   static const _key = 'theme_mode';
-  static final ValueNotifier<ThemeMode> mode =
-      ValueNotifier<ThemeMode>(ThemeMode.dark);
+  static final ValueNotifier<ThemeMode> mode = ValueNotifier<ThemeMode>(
+    ThemeMode.dark,
+  );
 
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -138,16 +140,17 @@ class AppTheme {
   static ThemeData dark() => _build(Brightness.dark, DiscordColors.dark);
 
   static ThemeData _build(Brightness b, DiscordColors c) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: DiscordColors.blurple,
-      brightness: b,
-    ).copyWith(
-      primary: c.accent,
-      onPrimary: Colors.white,
-      surface: c.surface,
-      onSurface: c.ink,
-      error: c.danger,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: DiscordColors.blurple,
+          brightness: b,
+        ).copyWith(
+          primary: c.accent,
+          onPrimary: Colors.white,
+          surface: c.surface,
+          onSurface: c.ink,
+          error: c.danger,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -157,7 +160,8 @@ class AppTheme {
       extensions: [c],
       dividerColor: c.border,
       dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
-      splashFactory: InkRipple.splashFactory, // InkSparkle pakai shader, berat di emulator
+      splashFactory:
+          InkRipple.splashFactory, // InkSparkle pakai shader, berat di emulator
       appBarTheme: AppBarTheme(
         backgroundColor: c.bg,
         foregroundColor: c.ink,
@@ -176,13 +180,15 @@ class AppTheme {
       iconTheme: IconThemeData(color: c.muted),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: c.surfaceAlt,
+        fillColor: c.surfaceAlt.withValues(alpha: .44),
         labelStyle: TextStyle(color: c.muted),
         floatingLabelStyle: TextStyle(color: c.accent),
         prefixIconColor: c.faint,
         suffixIconColor: c.faint,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -210,11 +216,35 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size(0, 48),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ).copyWith(backgroundBuilder: glassButtonLayer),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: c.accent,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ).copyWith(backgroundBuilder: glassButtonLayer),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: c.accent,
+          backgroundColor: c.surface.withValues(alpha: .38),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ).copyWith(backgroundBuilder: glassButtonLayer),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(backgroundBuilder: glassIconLayer),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: c.accent),
+        style: TextButton.styleFrom(foregroundColor: c.accent)
+            .copyWith(backgroundBuilder: glassButtonLayer),
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
@@ -292,14 +322,14 @@ class DCard extends StatelessWidget {
         borderRadius: radius,
         side: borderColor != null
             ? BorderSide(color: borderColor!)
-            : (context.isDark
-                ? BorderSide.none
-                : BorderSide(color: c.border)),
+            : (context.isDark ? BorderSide.none : BorderSide(color: c.border)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: padding == null ? child : Padding(padding: padding!, child: child),
+        child: padding == null
+            ? child
+            : Padding(padding: padding!, child: child),
       ),
     );
   }

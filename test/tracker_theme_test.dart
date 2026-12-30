@@ -36,4 +36,41 @@ void main() {
       );
     }
   });
+
+  testWidgets(
+    'Shade reaches bottom beneath floating dock without hiding controls',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 850));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: const TrackerScreen(
+            uid: 'dock-theme-test',
+            bottomClearance: 96,
+          ),
+        ),
+      );
+      await tester.pump();
+      final shade = tester.getRect(
+        find.byKey(const ValueKey('tracker-map-shade')),
+      );
+      final page = tester.getRect(find.byType(Scaffold));
+      expect(shade.bottom, closeTo(page.bottom, 1));
+      final button = tester.getRect(find.byType(FilledButton));
+      expect(button.bottom, lessThanOrEqualTo(page.bottom - 96));
+      final gradient = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((w) => w.decoration)
+          .whereType<BoxDecoration>()
+          .map((d) => d.gradient)
+          .whereType<LinearGradient>()
+          .singleWhere(
+            (g) => g.begin == Alignment.topCenter && g.colors.length == 4,
+          );
+      expect(gradient.colors.last.a, closeTo(.78, .01));
+      expect(gradient.stops!.last, lessThan(1));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

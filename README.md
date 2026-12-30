@@ -16,9 +16,9 @@
 
 Aplikasi Android untuk komunikasi mahasiswa dan dosen, penerimaan notifikasi, serta pencatatan perjalanan. Dibangun sebagai proyek UAS dari Flutter, Firebase Authentication, Firebase Cloud Messaging, REST API Flask, MySQL, dan WebRTC.
 
-Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi versi **1.5.8+18**. Repository asal tetap terpisah.
+Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), yang kemudian diperbarui untuk UAS menjadi versi **1.5.11+21**. Repository asal tetap terpisah.
 
-**[Unduh tugas.apk (v1.5.8)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest/download/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.8)
+**[Unduh tugas.apk (v1.5.11)](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/latest/download/tugas.apk)** · [GitHub Release](https://github.com/FikriBintangx/uas-appmobile-Fikribintang/releases/tag/v1.5.11)
 
 ## Galeri aplikasi
 
@@ -83,7 +83,7 @@ Peta interaktif menggunakan data © OpenStreetMap contributors. Rute 0,07 km dan
 | Media | Kamera, galeri, dokumen, rekam voice note, waveform dan playback |
 | Panggilan | Voice/video 1-on-1 dan grup melalui WebRTC, signaling backend |
 | GPS Tracker | Peta, posisi GPS, marker stickman, jarak, durasi, pace, riwayat rute lokal, gradasi map transparan |
-| UI | Tema terang/gelap, profil, floating dock Liquid Glass (Chat / Tracker / Kotak Masuk), tahan dan geser lens untuk navigasi, tampilan responsif |
+| UI | Tema terang/gelap, profil, floating dock Liquid Glass persisten (Chat / Tracker / Kotak Masuk), tahan dan geser lens, transisi horizontal tanpa fade; field dan tombol Material dengan permukaan kaca, tampilan responsif |
 
 ## Arsitektur
 
@@ -130,7 +130,7 @@ flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:5001
 | Bukti | Status |
 | --- | --- |
 | CI source commit e0819c0 | [Passed](https://github.com/FikriBintangx/latihanfirebase/actions/runs/52689829022) |
-| Flutter analyze dan tests pada versi 1.5.8 | Bersih, 35 tes lulus |
+| Flutter analyze dan tests pada versi 1.5.11 | Bersih, 38 tes lulus |
 | Backend tests versi 1.5.6 | 9 lulus, termasuk MySQL disposable dan kontrol akses grup |
 | Maestro login pada pengujian sebelumnya | Validasi email dan form kosong lulus |
 | Perangkat fisik | iQOO 12 I2220, versi 1.5.6 terpasang |

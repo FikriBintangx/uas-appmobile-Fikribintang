@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
@@ -13,7 +15,15 @@ import 'package:login_firebase/widgets/chat_widgets.dart';
 
 /// Daftar pesan langsung ala Discord dengan pencarian lokal & refresh otomatis.
 class ChatListScreen extends StatefulWidget {
-  const ChatListScreen({super.key});
+  const ChatListScreen({
+    super.key,
+    this.onBack,
+    this.active = true,
+    this.bottomClearance = 0,
+  });
+  final VoidCallback? onBack;
+  final bool active;
+  final double bottomClearance;
 
   @override
   State<ChatListScreen> createState() => _ChatListScreenState();
@@ -33,6 +43,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     _future = ApiService.getChats();
     _presenceTimer = Timer.periodic(const Duration(seconds: 6), (_) {
       if (mounted &&
+          widget.active &&
           ModalRoute.of(context)?.isCurrent == true &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         _refresh();
@@ -40,10 +51,16 @@ class _ChatListScreenState extends State<ChatListScreen> {
     });
     _msgSub = NotificationService.onForegroundMessage.listen((msg) {
       final type = msg.data['type'];
-      if (type == 'chat' || type == 'chat_read') {
+      if (widget.active && (type == 'chat' || type == 'chat_read')) {
         _refresh();
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatListScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) _refresh();
   }
 
   @override
@@ -98,19 +115,24 @@ class _ChatListScreenState extends State<ChatListScreen> {
       backgroundColor: c.surface,
       appBar: AppBar(
         backgroundColor: c.surface,
+        leading: widget.onBack == null
+            ? null
+            : BackButton(onPressed: widget.onBack),
         title: _searching
-            ? TextField(
-                controller: _searchCtrl,
-                autofocus: true,
-                onChanged: (_) => setState(() {}),
-                style: TextStyle(color: c.ink, fontSize: 15),
-                decoration: InputDecoration(
-                  hintText: 'Cari nama atau pesan...',
-                  hintStyle: TextStyle(color: c.faint),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
+            ? GlassFieldSurface(
+                child: TextField(
+                  controller: _searchCtrl,
+                  autofocus: true,
+                  onChanged: (_) => setState(() {}),
+                  style: TextStyle(color: c.ink, fontSize: 15),
+                  decoration: InputDecoration(
+                    hintText: 'Cari nama atau pesan...',
+                    hintStyle: TextStyle(color: c.faint),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                  ),
                 ),
               )
             : const Text('Pesan'),
@@ -130,12 +152,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _openContacts,
-        backgroundColor: c.accent,
-        foregroundColor: Colors.white,
-        tooltip: 'Chat baru',
-        child: const Icon(Icons.chat_rounded),
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: widget.bottomClearance),
+        child: FloatingActionButton(
+          onPressed: _openContacts,
+          backgroundColor: c.accent.withValues(alpha: .86),
+          foregroundColor: Colors.white,
+          tooltip: 'Chat baru',
+          child: const Icon(Icons.chat_rounded),
+        ),
       ),
       body: FutureBuilder<ChatList>(
         future: _future,
@@ -183,6 +208,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               backgroundColor: c.surface,
               onRefresh: _refresh,
               child: ListView(
+                padding: EdgeInsets.only(bottom: widget.bottomClearance),
                 children: [
                   SizedBox(height: MediaQuery.sizeOf(context).height * 0.25),
                   Icon(
@@ -224,7 +250,12 @@ class _ChatListScreenState extends State<ChatListScreen> {
             backgroundColor: c.surface,
             onRefresh: _refresh,
             child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
+              padding: EdgeInsets.fromLTRB(
+                8,
+                8,
+                8,
+                88 + widget.bottomClearance,
+              ),
               itemCount: chats.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) {

@@ -1,3 +1,4 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -352,14 +353,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                             if (_isRegisterMode) ...[
                               _fieldLabel('NAMA LENGKAP'),
-                              TextField(
-                                controller: _nameController,
-                                textCapitalization: TextCapitalization.words,
-                                textInputAction: TextInputAction.next,
-                                style: TextStyle(color: c.ink),
-                                decoration: const InputDecoration(
-                                  prefixIcon: Icon(
-                                    Icons.person_outline_rounded,
+                              GlassFieldSurface(
+                                child: TextField(
+                                  controller: _nameController,
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.next,
+                                  style: TextStyle(color: c.ink),
+                                  decoration: const InputDecoration(
+                                    prefixIcon: Icon(
+                                      Icons.person_outline_rounded,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -368,14 +371,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             _fieldLabel('EMAIL', required: true),
                             Semantics(
                               identifier: 'login_email',
-                              child: TextField(
-                                controller: _emailController,
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.next,
-                                style: TextStyle(color: c.ink),
-                                decoration: const InputDecoration(
-                                  prefixIcon: Icon(
-                                    Icons.alternate_email_rounded,
+                              child: GlassFieldSurface(
+                                child: TextField(
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  style: TextStyle(color: c.ink),
+                                  decoration: const InputDecoration(
+                                    prefixIcon: Icon(
+                                      Icons.alternate_email_rounded,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -384,25 +389,27 @@ class _LoginScreenState extends State<LoginScreen> {
                             _fieldLabel('PASSWORD', required: true),
                             Semantics(
                               identifier: 'login_password',
-                              child: TextField(
-                                controller: _passwordController,
-                                obscureText: _obscurePassword,
-                                style: TextStyle(color: c.ink),
-                                onSubmitted: (_) =>
-                                    _busy ? null : _submitEmailAuth(),
-                                decoration: InputDecoration(
-                                  prefixIcon: const Icon(
-                                    Icons.lock_outline_rounded,
-                                  ),
-                                  suffixIcon: IconButton(
-                                    onPressed: () => setState(
-                                      () =>
-                                          _obscurePassword = !_obscurePassword,
+                              child: GlassFieldSurface(
+                                child: TextField(
+                                  controller: _passwordController,
+                                  obscureText: _obscurePassword,
+                                  style: TextStyle(color: c.ink),
+                                  onSubmitted: (_) =>
+                                      _busy ? null : _submitEmailAuth(),
+                                  decoration: InputDecoration(
+                                    prefixIcon: const Icon(
+                                      Icons.lock_outline_rounded,
                                     ),
-                                    icon: Icon(
-                                      _obscurePassword
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
+                                    suffixIcon: IconButton(
+                                      onPressed: () => setState(
+                                        () => _obscurePassword =
+                                            !_obscurePassword,
+                                      ),
+                                      icon: Icon(
+                                        _obscurePassword
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                      ),
                                     ),
                                   ),
                                 ),

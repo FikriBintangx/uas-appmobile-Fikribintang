@@ -1,3 +1,5 @@
+import 'package:login_firebase/widgets/glass_controls.dart';
+
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
@@ -153,11 +155,13 @@ class _ContactsScreenState extends State<ContactsScreen> {
           if (_group) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: TextField(
-                controller: _groupTitle,
-                maxLength: 100,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(labelText: 'Nama grup'),
+              child: GlassFieldSurface(
+                child: TextField(
+                  controller: _groupTitle,
+                  maxLength: 100,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(labelText: 'Nama grup'),
+                ),
               ),
             ),
             if (_selected.isNotEmpty)
@@ -193,22 +197,24 @@ class _ContactsScreenState extends State<ContactsScreen> {
           ],
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _searchCtrl,
-              onChanged: _onSearchChanged,
-              decoration: InputDecoration(
-                hintText: 'Cari nama, email, atau NIM...',
-                prefixIcon: Icon(Icons.search_rounded, color: c.faint),
-                filled: true,
-                fillColor: c.surface,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: c.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: c.border),
+            child: GlassFieldSurface(
+              child: TextField(
+                controller: _searchCtrl,
+                onChanged: _onSearchChanged,
+                decoration: InputDecoration(
+                  hintText: 'Cari nama, email, atau NIM...',
+                  prefixIcon: Icon(Icons.search_rounded, color: c.faint),
+                  filled: true,
+                  fillColor: c.surface.withValues(alpha: .44),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: c.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: c.border),
+                  ),
                 ),
               ),
             ),
