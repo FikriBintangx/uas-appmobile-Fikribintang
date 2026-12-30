@@ -15,6 +15,7 @@ import 'package:login_firebase/screens/chat_list_screen.dart';
 import 'package:login_firebase/screens/inbox_screen.dart';
 import 'package:login_firebase/screens/profile_screen.dart';
 import 'package:login_firebase/theme/app_theme.dart';
+import 'package:login_firebase/widgets/dashboard_glass_dock.dart';
 
 /// Dashboard setelah login (pengganti UserInfoScreen di materi 7).
 class DashboardScreen extends StatefulWidget {
@@ -149,49 +150,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       appBar: AppBar(
         title: const Text('Dashboard'),
         actions: [
-          IconButton(
-            tooltip: 'Tracker perjalanan',
-            icon: const Icon(Icons.route_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => TrackerScreen(uid: widget.user.uid),
-              ),
-            ),
-          ),
           const ThemeToggleButton(),
-          IconButton(
-            tooltip: 'Chat',
-            onPressed: _openChat,
-            icon: Badge(
-              isLabelVisible: _unreadChats > 0,
-              backgroundColor: c.danger,
-              label: Text(
-                '$_unreadChats',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: Icon(Icons.chat_rounded, color: c.muted),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Kotak Masuk',
-            onPressed: _openInbox,
-            icon: Badge(
-              isLabelVisible: _unread > 0,
-              backgroundColor: c.danger,
-              label: Text(
-                '$_unread',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: Icon(Icons.notifications_rounded, color: c.muted),
-            ),
-          ),
           IconButton(
             icon: Icon(Icons.logout_rounded, color: c.danger),
             onPressed: _logout,
@@ -200,73 +159,105 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: FutureBuilder<UserProfile>(
-        future: _profileFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: CupertinoActivityIndicator(radius: 13, color: c.faint),
-            );
-          }
-          if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: DCard(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: c.dangerSoft,
-                          shape: BoxShape.circle,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: FutureBuilder<UserProfile>(
+              future: _profileFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(
+                    child: CupertinoActivityIndicator(
+                      radius: 13,
+                      color: c.faint,
+                    ),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: DCard(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: c.dangerSoft,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.cloud_off_rounded,
+                                size: 28,
+                                color: c.danger,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Gagal terhubung ke server',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: c.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              snapshot.error.toString(),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 13, color: c.muted),
+                            ),
+                            const SizedBox(height: 18),
+                            FilledButton.icon(
+                              onPressed: _retry,
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: const Text('Coba lagi'),
+                            ),
+                          ],
                         ),
-                        child: Icon(
-                          Icons.cloud_off_rounded,
-                          size: 28,
-                          color: c.danger,
-                        ),
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Gagal terhubung ke server',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: c.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        snapshot.error.toString(),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: c.muted),
-                      ),
-                      const SizedBox(height: 18),
-                      FilledButton.icon(
-                        onPressed: _retry,
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: const Text('Coba lagi'),
-                      ),
-                    ],
+                    ),
+                  );
+                }
+                return RefreshIndicator(
+                  color: c.accent,
+                  backgroundColor: c.surface,
+                  onRefresh: () async {
+                    _retry();
+                    await _profileFuture;
+                  },
+                  child: _buildProfile(snapshot.data!),
+                );
+              },
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+              child: Center(
+                child: DashboardGlassDock(
+                  unreadChats: _unreadChats,
+                  unreadInbox: _unread,
+                  onChat: _openChat,
+                  onInbox: _openInbox,
+                  onTracker: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => TrackerScreen(uid: widget.user.uid),
+                    ),
                   ),
                 ),
               ),
-            );
-          }
-          return RefreshIndicator(
-            color: c.accent,
-            backgroundColor: c.surface,
-            onRefresh: () async {
-              _retry();
-              await _profileFuture;
-            },
-            child: _buildProfile(snapshot.data!),
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -276,7 +267,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final photo = p.photoUrl ?? widget.user.photoURL;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        DashboardGlassDock.scrollClearance +
+            MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         // ── Kartu profil ala Discord: banner + avatar menimpa banner ──
         DCard(
@@ -429,148 +426,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ],
-
-        const SizedBox(height: 20),
-        const SectionLabel('Pesan'),
-
-        // ── Chat ──
-        DCard(
-          onTap: _openChat,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: _unreadChats > 0 ? c.accent : c.surfaceAlt,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Icon(
-                  Icons.chat_rounded,
-                  color: _unreadChats > 0 ? Colors.white : c.muted,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Chat',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: c.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _unreadChats > 0
-                          ? '$_unreadChats pesan belum dibaca'
-                          : 'Kirim pesan ke mahasiswa & dosen',
-                      style: TextStyle(fontSize: 13, color: c.muted),
-                    ),
-                  ],
-                ),
-              ),
-              if (_unreadChats > 0)
-                Container(
-                  constraints: const BoxConstraints(minWidth: 22),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  margin: const EdgeInsets.only(right: 6),
-                  decoration: BoxDecoration(
-                    color: c.danger,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '$_unreadChats',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              Icon(Icons.chevron_right_rounded, color: c.faint),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        // ── Kotak masuk ──
-        DCard(
-          onTap: _openInbox,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: _unread > 0 ? c.accent : c.surfaceAlt,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Icon(
-                  Icons.inbox_rounded,
-                  color: _unread > 0 ? Colors.white : c.muted,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Kotak Masuk',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: c.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _unread > 0
-                          ? '$_unread notifikasi belum dibaca'
-                          : 'Semua notifikasi sudah dibaca',
-                      style: TextStyle(fontSize: 13, color: c.muted),
-                    ),
-                  ],
-                ),
-              ),
-              if (_unread > 0)
-                Container(
-                  constraints: const BoxConstraints(minWidth: 22),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  margin: const EdgeInsets.only(right: 6),
-                  decoration: BoxDecoration(
-                    color: c.danger,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '$_unread',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              Icon(Icons.chevron_right_rounded, color: c.faint),
-            ],
-          ),
-        ),
 
         const SizedBox(height: 20),
         SectionLabel(

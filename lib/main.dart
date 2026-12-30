@@ -1,3 +1,4 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -34,7 +35,14 @@ void main() async {
   // Muat mode tema tersimpan (light / dark) sebelum UI tampil.
   await ThemeController.load();
 
-  runApp(const MyApp());
+  await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
+  runApp(
+    LiquidGlassWidgets.wrap(
+      theme: const GlassThemeData.ios27(),
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: const MyApp(),
+    ),
+  );
   PresenceService.instance.start();
 
   // Inisialisasi izin notifikasi, channel Android, token, dan listener FCM.
