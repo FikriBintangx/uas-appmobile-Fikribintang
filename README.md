@@ -22,13 +22,17 @@ Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://gith
 
 ## Galeri aplikasi
 
-14 tangkapan layar asli dari iQOO 12 (Android I2220), diambil pada 30 Desember 2026 saat versi 1.5.4. Galeri ini belum memuat fitur baru versi 1.5.6. Nama serta teks percakapan yang dikonfirmasi pemilik sebagai data demo ditampilkan. Email, nomor HP, NIM akun, foto wajah, lokasi GPS, waktu perjalanan pribadi, dan thumbnail tangkapan layar dari aplikasi lain tetap disamarkan. Foto login berasal dari pengujian emulator sebelumnya; bukan tangkapan layar HP pada sesi ini.
+22 tangkapan layar langsung dari Android Emulator, aplikasi versi **1.5.6+16**, diambil pada 30 Desember 2026. Galeri menggunakan akun dan grup demo, kontak uji, serta koordinat GPS simulasi. Avatar pribadi disamarkan; tidak ada kredensial pengguna sungguhan.
 
 ### 01 / Dashboard & autentikasi
 
-| Dashboard | Mode gelap | Login · emulator |
+| Dashboard | Mode gelap | Login gelap |
 |:--:|:--:|:--:|
-| <a href="assets/screens/01-dashboard.png"><img src="assets/screens/01-dashboard.png" width="225" alt="Dashboard mode terang"></a> | <a href="assets/screens/13-dashboard-dark.png"><img src="assets/screens/13-dashboard-dark.png" width="225" alt="Dashboard mode gelap"></a> | <a href="assets/screens/15-login-emulator.png"><img src="assets/screens/15-login-emulator.png" width="225" alt="Validasi login dari emulator"></a> |
+| <a href="assets/screens/01-dashboard.png"><img src="assets/screens/01-dashboard.png" width="225" alt="Dashboard mode terang"></a> | <a href="assets/screens/13-dashboard-dark.png"><img src="assets/screens/13-dashboard-dark.png" width="225" alt="Dashboard mode gelap"></a> | <a href="assets/screens/15-login-emulator.png"><img src="assets/screens/15-login-emulator.png" width="225" alt="Login mode gelap"></a> |
+
+| Login terang | Registrasi |
+|:--:|:--:|
+| <a href="assets/screens/16-login-light.png"><img src="assets/screens/16-login-light.png" width="225" alt="Login mode terang"></a> | <a href="assets/screens/17-register.png"><img src="assets/screens/17-register.png" width="225" alt="Registrasi akun"></a> |
 
 ### 02 / Tracker perjalanan
 
@@ -36,7 +40,7 @@ Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://gith
 |:--:|:--:|:--:|
 | <a href="assets/screens/02-tracker.png"><img src="assets/screens/02-tracker.png" width="225" alt="Tracker terang"></a> | <a href="assets/screens/14-tracker-dark.png"><img src="assets/screens/14-tracker-dark.png" width="225" alt="Tracker gelap"></a> | <a href="assets/screens/03-trip-history.png"><img src="assets/screens/03-trip-history.png" width="225" alt="Riwayat rute"></a> |
 
-Peta interaktif menggunakan data © OpenStreetMap contributors. Tampilan peta yang mengandung lokasi asli perangkat disamarkan; statistik yang terlihat merupakan hasil perjalanan tersimpan di aplikasi, bukan perjalanan yang baru dilakukan untuk screenshot ini.
+Peta interaktif menggunakan data © OpenStreetMap contributors. Rute 0,07 km dan empat titik GPS direkam dalam pengujian lokasi simulasi Android Emulator, kemudian disimpan ke riwayat perjalanan.
 
 ### 03 / Komunikasi
 
@@ -48,7 +52,17 @@ Peta interaktif menggunakan data © OpenStreetMap contributors. Tampilan peta ya
 |:--:|:--:|:--:|
 | <a href="assets/screens/05-new-chat.png"><img src="assets/screens/05-new-chat.png" width="225" alt="Pilih kontak"></a> | <a href="assets/screens/06-new-group.png"><img src="assets/screens/06-new-group.png" width="225" alt="Form grup baru"></a> | <a href="assets/screens/09-chat-search.png"><img src="assets/screens/09-chat-search.png" width="225" alt="Pencarian pesan"></a> |
 
-### 04 / Notifikasi & profil
+### 04 / Pengelolaan grup
+
+| Info grup | Ubah nama | Aksi anggota |
+|:--:|:--:|:--:|
+| <a href="assets/screens/18-group-info.png"><img src="assets/screens/18-group-info.png" width="225" alt="Info grup dengan admin"></a> | <a href="assets/screens/19-rename-group.png"><img src="assets/screens/19-rename-group.png" width="225" alt="Dialog ubah nama grup"></a> | <a href="assets/screens/20-group-member-actions.png"><img src="assets/screens/20-group-member-actions.png" width="225" alt="Menu jadikan admin dan keluarkan anggota"></a> |
+
+| Jadikan admin | Bubarkan grup |
+|:--:|:--:|
+| <a href="assets/screens/21-promote-admin-confirm.png"><img src="assets/screens/21-promote-admin-confirm.png" width="225" alt="Konfirmasi jadikan admin"></a> | <a href="assets/screens/22-disband-confirm.png"><img src="assets/screens/22-disband-confirm.png" width="225" alt="Konfirmasi bubarkan grup"></a> |
+
+### 05 / Notifikasi & profil
 
 | Kotak masuk | Edit profil | Info teknis |
 |:--:|:--:|:--:|
@@ -115,9 +129,10 @@ flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:5001
 | Flutter analyze dan tests pada versi 1.5.6 | Bersih, 31 tes lulus |
 | Backend tests versi 1.5.6 | 9 lulus, termasuk MySQL disposable dan kontrol akses grup |
 | Maestro login pada pengujian sebelumnya | Validasi email dan form kosong lulus |
-| Perangkat fisik | iQOO 12 I2220, versi 1.5.6 terpasang; 14 screenshot menu versi 1.5.4 |
+| Perangkat fisik | iQOO 12 I2220, versi 1.5.6 terpasang |
+| Android Emulator | 22 screenshot versi 1.5.6; pencarian langsung, promosi admin grup, dan GPS simulasi terverifikasi |
 
-Screenshot membuktikan navigasi dan tampilan menu, bukan pengukuran ulang semua fitur. Panggilan nyata, perjalanan GPS baru, dan notifikasi ke tujuh akun pengguna nyata perlu didemonstrasikan terpisah.
+Screenshot membuktikan navigasi dan tampilan menu, bukan pengukuran ulang semua fitur. Dialog pembubaran ditampilkan tanpa membubarkan grup. Panggilan nyata, perjalanan GPS baru, dan notifikasi ke tujuh akun pengguna nyata perlu didemonstrasikan terpisah.
 
 ---
 
