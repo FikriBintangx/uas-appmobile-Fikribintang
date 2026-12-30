@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="#galeri-aplikasi"><img src="assets/cards/hero.svg" alt="Campus in motion — UAS App Mobile, Fikri Bintang" width="100%"></a>
+<a href="#galeri-aplikasi"><img src="assets/cards/hero.svg" alt="UAS APP MOBILE — FIKRI BINTANG PURNOMO — 1122140142" width="100%"></a>
 
 **UAS Pemrograman Aplikasi Mobile** · Fikri Bintang Purnomo
 
@@ -17,8 +17,6 @@
 Aplikasi Android untuk komunikasi mahasiswa dan dosen, penerimaan notifikasi, serta pencatatan perjalanan. Dibangun sebagai proyek UAS dari Flutter, Firebase Authentication, Firebase Cloud Messaging, REST API Flask, MySQL, dan WebRTC.
 
 Repository ini merupakan snapshot khusus UAS dari [latihanfirebase](https://github.com/FikriBintangx/latihanfirebase), commit [e0819c0](https://github.com/FikriBintangx/latihanfirebase/commit/e0819c0128d9e844d1ab640b159728635576c22a), versi **1.5.4+14**. Repository asal tetap terpisah.
-
-<img src="assets/cards/metrics.svg" alt="Versi Android 1.5.4, 14 screenshot iQOO, 23 Flutter tests lulus" width="100%">
 
 ## Galeri aplikasi
 
